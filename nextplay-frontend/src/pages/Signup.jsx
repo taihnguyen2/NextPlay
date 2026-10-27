@@ -21,7 +21,7 @@ export default function Signup() {
             }
             await api.post('/signup', body);
             await login(email,password);
-            navigate('/recommendations');
+            navigate('/onboarding');
         } catch (err) {
             setErrorMessage("Email already being used");
         }
