@@ -1,0 +1,168 @@
+/* ---------- Base ---------- */
+:root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #232736;
+    --border: #2a2e3d;
+    --text: #e8e9ee;
+    --text-muted: #9a9db0;
+    --accent: #7c5cff;
+    --accent-hover: #6a48f5;
+    --error: #ff6b6b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+h1 {
+    margin: 0;
+    padding: 32px 24px 8px;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Game grid ---------- */
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ---------- Game card ---------- */
+.game-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-card:hover {
+    transform: translateY(-4px);
+    background: var(--surface-hover);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.game-card img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+    background: var(--border);
+}
+
+.game-card h3 {
+    margin: 12px 12px 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    /* cut long titles off at two lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.game-card p {
+    margin: 0 12px 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Score bar (for the Recommendations page later) ---------- */
+.score-bar {
+    height: 6px;
+    margin: 0 12px 12px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.score-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #3ddc97);
+    border-radius: 999px;
+}
+
+/* ---------- Forms (Login / Signup / Onboarding) ---------- */
+form {
+    max-width: 380px;
+    margin: 80px auto;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+form h1 {
+    padding: 0 0 8px;
+    font-size: 1.6rem;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1rem;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+button {
+    padding: 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+form p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* error messages: the <p> right after the inputs */
+form input + p {
+    color: var(--error);
+    text-align: left;
+}
