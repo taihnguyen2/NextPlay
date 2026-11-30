@@ -1,0 +1,59 @@
+from unittest.mock import MagicMock
+
+import pytest
+
+from scripts.sync_igdb import upsert_game
+
+# Mock data shaped like one game from the IGDB API
+fake_game = {
+    "id": 1942,
+    "name": "The Witcher 3: Wild Hunt",
+    "genres": [{"name": "Role-playing (RPG)"}, {"name": "Adventure"}],
+    "platforms": [{"name": "PC (Microsoft Windows)"}, {"name": "PlayStation 4"}],
+    "rating": 85.3,
+    "first_release_date": 1431993600,  # Unix timestamp (May 19, 2015 UTC)
+    "cover": {"url": "//images.igdb.com/igdb/image/upload/t_thumb/co1wyy.jpg"},
+}
+
+
+def test_upsert_game_adds_new_game():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+
+    upsert_game(db, fake_game)
+
+    db.add.assert_called_once()
+    added_game = db.add.call_args.args[0]
+
+    assert added_game.external_id == 1942
+    assert added_game.title == "The Witcher 3: Wild Hunt"
+    assert added_game.genres == ["Role-playing (RPG)", "Adventure"]
+    assert added_game.platforms == ["PC (Microsoft Windows)", "PlayStation 4"]
+    assert added_game.rating == pytest.approx(8.53)  # IGDB 0-100 -> NextPlay 0-10
+    assert added_game.background_image == (
+        "https://images.igdb.com/igdb/image/upload/t_cover_big/co1wyy.jpg"
+    )
+
+
+def test_upsert_game_handles_missing_rating_and_cover():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+    game_without_extras = {k: v for k, v in fake_game.items() if k not in ("rating", "cover")}
+
+    upsert_game(db, game_without_extras)
+
+    added_game = db.add.call_args.args[0]
+    assert added_game.rating is None
+    assert added_game.background_image is None
+
+
+def test_upsert_game_updates_existing_game():
+    db = MagicMock()
+    existing = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = existing
+
+    upsert_game(db, fake_game)
+
+    db.add.assert_not_called()
+    assert existing.title == "The Witcher 3: Wild Hunt"
+    assert existing.rating == pytest.approx(8.53)
