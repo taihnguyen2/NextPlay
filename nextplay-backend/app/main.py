@@ -8,6 +8,7 @@ from app.schemas import UserCreate, UserLogin, Preferences, Game_Status_Update
 from app.auth import hash_password, verify_password, create_access_token, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
+from app.scoring import score_game
 
 app = FastAPI()
 
@@ -96,7 +97,6 @@ def get_recommendations(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    MAX_SCORE = 85
     preferences = db.query(UserPreferences).filter(current_user.id == UserPreferences.user_id).first()
 
     if preferences is None:
@@ -108,30 +108,16 @@ def get_recommendations(
     result = db.query(UserGameStatus.game_id).filter(UserGameStatus.user_id == current_user.id, UserGameStatus.status.in_(['not_interested', 'played'])).all()
     game_ids = [row.game_id for row in result]
     candidate_games = db.query(Game).filter(Game.id.notin_(game_ids)).all()
-    pref_genre_set = set(preferences.preferred_genres or [])
-    pref_plat_set = set(preferences.preferred_platforms or [])
 
     scored_games = []
     for game in candidate_games:
-        score = 0
-
-        genre_set = set(game.genres or [])
-        overlap = genre_set & pref_genre_set
-        if len(genre_set) > 0:
-            genre_score = len(overlap) / len(genre_set)
-        else:
-            genre_score = 0
-        score += genre_score * 40
-
-        platform_set = set(game.platforms or [])
-        if platform_set & pref_plat_set:
-            score += 20
-
-        if game.rating is not None:
-            game_rating = float(game.rating) / 10
-            score += game_rating * 25
-
-        score = (score / MAX_SCORE) * 100
+        score = score_game(
+            game.genres,
+            game.platforms,
+            game.rating,
+            preferences.preferred_genres,
+            preferences.preferred_platforms,
+        )
         scored_games.append((score, game))
 
     scored_games.sort(key=lambda x: x[0], reverse=True)
