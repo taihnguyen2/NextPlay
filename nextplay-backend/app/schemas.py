@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.models import GameStatus
 
 class UserCreate(BaseModel):
@@ -16,4 +16,4 @@ class Preferences(BaseModel):
 
 class Game_Status_Update(BaseModel):
     status: GameStatus
-    user_rating: int | None = None
+    user_rating: int | None = Field(default=None, ge=1, le=10)

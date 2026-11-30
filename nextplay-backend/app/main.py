@@ -44,6 +44,12 @@ def filter_games(genre: str | None = None, platform: str | None = None, db: Sess
 
 @app.post("/signup")
 def signup(user: UserCreate, db: Session = Depends(get_db)):
+    existing_user = db.query(User).filter(User.email == user.email).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
     hashed = hash_password(user.password)
     new_user = User(email = user.email, password_hash = hashed)
     db.add(new_user)
@@ -131,6 +137,13 @@ def set_game_status(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    game = db.get(Game, game_id)
+    if game is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Game not found"
+        )
+
     existing = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id, game_id == UserGameStatus.game_id).first()
     
     if existing:
