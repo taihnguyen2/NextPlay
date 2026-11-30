@@ -166,3 +166,79 @@ form input + p {
     color: var(--error);
     text-align: left;
 }
+
+/* ---------- Onboarding ---------- */
+form.onboarding {
+    max-width: 640px;
+    margin: 60px auto;
+}
+
+.step-label {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip {
+    padding: 8px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+}
+
+.chip:hover {
+    border-color: var(--accent);
+}
+
+.chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.chip input {
+    display: none;
+}
+
+.link-button {
+    background: none;
+    color: var(--accent);
+    padding: 4px 0;
+    align-self: flex-start;
+    font-weight: 500;
+}
+
+.link-button:hover {
+    background: none;
+    text-decoration: underline;
+}
+
+.step-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.step-buttons button {
+    flex: 1;
+}
+
+.step-buttons .secondary {
+    background: var(--surface-hover);
+}
+
+p.error {
+    color: var(--error);
+    text-align: left;
+}
