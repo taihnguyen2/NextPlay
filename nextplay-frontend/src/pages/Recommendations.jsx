@@ -19,7 +19,7 @@ export default function Recommendations() {
             }
         }
         loadRecommendations();
-    }, []);
+    }, [navigate]);
 
     return (
         <>

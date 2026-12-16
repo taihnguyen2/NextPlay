@@ -22,7 +22,7 @@ export default function Signup() {
             await api.post('/signup', body);
             await login(email,password);
             navigate('/onboarding');
-        } catch (err) {
+        } catch {
             setErrorMessage("Email already being used");
         }
     }

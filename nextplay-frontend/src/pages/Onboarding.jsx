@@ -78,7 +78,7 @@ export default function Onboarding() {
         try {
             await api.post('/preferences', body)
             navigate('/recommendations')
-        } catch(err) {
+        } catch {
             setErrorMessage("Couldn't save your preferences. Try again.")
         }
     }

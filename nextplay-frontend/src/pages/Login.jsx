@@ -15,7 +15,7 @@ export default function Login() {
         try {
             await login(email, password);
             navigate('/recommendations');
-        } catch (err) {
+        } catch {
             setErrorMessage("Incorrect email or password");
         }
     }
