@@ -5,12 +5,12 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home'
 import Recommendations from './pages/Recommendations';
-import Navbar from './components/Navbar'
+import NavBar from './components/Navbar'
 
 function App() {
   return (
     <>
-      <Navbar/>
+      <NavBar/>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
