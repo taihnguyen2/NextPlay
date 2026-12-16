@@ -324,3 +324,15 @@ p.error {
     color: var(--text-muted);
     font-size: 1rem;
 }
+
+/* ---------- Loading / error messages ---------- */
+.status-message {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    color: var(--text-muted);
+}
+
+.status-message.error {
+    color: var(--error);
+}
