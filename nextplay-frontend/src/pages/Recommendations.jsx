@@ -23,7 +23,10 @@ export default function Recommendations() {
 
     return (
         <>
-            <h1>Recommended for you</h1>
+            <header className="page-header">
+                <h1>Recommended for you</h1>
+                <p>Ranked by how well each game matches your genres, platforms, and rating.</p>
+            </header>
             <div className="game-grid">
                 {recommendations.map((item) =>
                     <GameCard key={item.game.id} game={item.game} score={item.score} />

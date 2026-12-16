@@ -15,8 +15,9 @@ export default function Navbar() {
             <Link to="/" className="logo">NextPlay</Link>
 
             <div className="nav-links">
+                <NavLink to="/" end>Home</NavLink>
                 {token ? (
-                    <>
+                    <>  
                         <NavLink to="/recommendations">My recommendations</NavLink>
                         <button onClick={handleLogout}>Log out</button>
                     </>

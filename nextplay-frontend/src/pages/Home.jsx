@@ -15,11 +15,13 @@ export default function Home() {
 
     return (
         <>
-            <h1>
-                <div className="game-grid">
+            <header className="page-header">
+                <h1>Top rated games</h1>
+                <p>The highest-rated games on IGDB. Sign up to get picks matched to your taste.</p>
+            </header>
+            <div className="game-grid">
                 {games.map((game) => (<GameCard key={game.id} game={game}/>))}
-                </div>
-            </h1>
+            </div>
         </>
     );
 }

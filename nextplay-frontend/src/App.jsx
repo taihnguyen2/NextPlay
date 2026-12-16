@@ -10,16 +10,15 @@ import Navbar from './components/Navbar'
 function App() {
   return (
     <>
-    <Navbar/>
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/recommendations" element={<ProtectedRoute><Recommendations/></ProtectedRoute>} />
-      <Route path="/onboarding" element={<ProtectedRoute><Onboarding/></ProtectedRoute>} />
-    </Routes>
+      <Navbar/>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/recommendations" element={<ProtectedRoute><Recommendations/></ProtectedRoute>} />
+        <Route path="/onboarding" element={<ProtectedRoute><Onboarding/></ProtectedRoute>} />
+      </Routes>
     </>
-    
   );
 }
 
