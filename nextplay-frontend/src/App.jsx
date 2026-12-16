@@ -5,7 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home'
 import Recommendations from './pages/Recommendations';
-import NavBar from './components/Navbar'
+import NavBar from './components/NavBar'
 
 function App() {
   return (
