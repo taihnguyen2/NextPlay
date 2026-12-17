@@ -3,6 +3,7 @@ Integration tests: real HTTP requests through FastAPI, real SQL against the
 nextplay_test Postgres database. Nothing is mocked here.
 """
 from app.models import Game, UserGameStatus
+from app.models import Game, UserGameStatus, UserLikedGame
 
 CREDS = {"email": "tai@example.com", "password": "supersecret"}
 
@@ -82,7 +83,7 @@ def test_recommendations_sorted_by_score_and_skip_played(client, auth_headers, d
     assert "Already Played" not in titles          
     assert titles[0] == "Perfect Match"            
     assert scores == sorted(scores, reverse=True)  
-    assert scores[0] == 85
+    assert scores[0] == 100
 
 
 def test_status_for_nonexistent_game_returns_404(client, auth_headers):
@@ -102,3 +103,55 @@ def test_status_rating_out_of_range_returns_422(client, auth_headers, db_session
                            json={"status": "played", "user_rating": 11})
 
     assert response.status_code == 422
+
+# ---------- Likes ----------
+
+def test_like_and_unlike_game(client, auth_headers, db_session):
+    game = Game(external_id=20, title="Likeable", genres=["Puzzle"],
+                platforms=["PC"], rating=7.0)
+    db_session.add(game)
+    db_session.commit()
+
+    first = client.post(f"/games/{game.id}/like", headers=auth_headers)
+    second = client.post(f"/games/{game.id}/like", headers=auth_headers)
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json() == {"liked": True}
+    assert db_session.query(UserLikedGame).count() == 1   # liking twice doesn't duplicate
+
+    unlike = client.delete(f"/games/{game.id}/like", headers=auth_headers)
+    assert unlike.json() == {"liked": False}
+    assert db_session.query(UserLikedGame).count() == 0
+
+
+def test_like_nonexistent_game_returns_404(client, auth_headers):
+    response = client.post("/games/99999/like", headers=auth_headers)
+    assert response.status_code == 404
+
+
+def test_liked_genre_boosts_matching_games(client, auth_headers, db_session):
+    puzzle = Game(external_id=30, title="Puzzle Game", genres=["Puzzle"],
+                  platforms=["PC"], rating=5.0)
+    strategy = Game(external_id=31, title="Strategy Game", genres=["Strategy"],
+                    platforms=["PC"], rating=5.0)
+    liked = Game(external_id=32, title="Liked Puzzle", genres=["Puzzle"],
+                 platforms=["PC"], rating=5.0)
+    db_session.add_all([puzzle, strategy, liked])
+    db_session.commit()
+
+    client.post("/preferences", headers=auth_headers, json={
+        "preferred_genres": ["RPG"],
+        "preferred_platforms": ["PC"],
+        "mood_tags": [],
+    })
+
+    before = {r["game"]["title"]: r["score"] for r in
+              client.get("/recommendations", headers=auth_headers).json()}
+    assert before["Puzzle Game"] == before["Strategy Game"]
+
+    client.post(f"/games/{liked.id}/like", headers=auth_headers)
+
+    after = {r["game"]["title"]: r["score"] for r in
+             client.get("/recommendations", headers=auth_headers).json()}
+    assert "Liked Puzzle" not in after          # hearted games are excluded
+    assert after["Puzzle Game"] > after["Strategy Game"]

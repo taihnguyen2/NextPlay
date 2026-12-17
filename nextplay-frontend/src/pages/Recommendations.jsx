@@ -49,6 +49,21 @@ export default function Recommendations() {
         }
     }
 
+    async function handleLike(gameId, liked) {
+        try {
+            setActionError("")
+            if(liked) {
+                await api.delete(`/games/${gameId}/like`)
+            } else {
+                await api.post(`/games/${gameId}/like`)
+            }
+
+            setRecommendations(recommendations.map((item) => item.game.id === gameId ? {...item, liked:!liked} : item))
+        } catch {
+            setActionError("Couldn't update that. Try again.")
+        }
+    }
+
     return (
         <>
             <header className="page-header">
@@ -64,7 +79,14 @@ export default function Recommendations() {
                     {actionError && <p className="status-message error">{actionError}</p>}
                     <div className="game-grid">
                     {recommendations.map((item) =>
-                        <GameCard key={item.game.id} game={item.game} score={item.score} onStatus={handleStatus}/>
+                        <GameCard 
+                        key={item.game.id} 
+                        game={item.game} 
+                        score={item.score} 
+                        liked={item.liked}
+                        onStatus={handleStatus}
+                        onLike={handleLike}
+                        />
                     )}
                     </div>
                 </>
