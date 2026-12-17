@@ -1,4 +1,4 @@
-export default function GameCard({ game, score}) {
+export default function GameCard({ game, score, onStatus}) {
     return (
         <div className="game-card">
             <img
@@ -19,6 +19,34 @@ export default function GameCard({ game, score}) {
                 </>
             ) : (
                 <p>{game.rating ?? "No game rating"}</p>
+            )}
+            {onStatus && (
+                <div className="card-actions">
+                    <button
+                        className="icon-button"
+                        data-tooltip="Played"
+                        aria-label="Played"
+                        onClick={() => onStatus(game.id, "played")}
+                    >
+                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+                    </button>
+                    <button
+                        className="icon-button"
+                        data-tooltip="Add to backlog"
+                        aria-label="Add to backlog"
+                        onClick={() => onStatus(game.id, "backlog")}
+                    >
+                        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                    </button>
+                    <button
+                        className="icon-button"
+                        data-tooltip="Not interested"
+                        aria-label="Not interested"
+                        onClick={() => onStatus(game.id, "not_interested")}
+                    >
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                    </button>
+                </div>
             )}
         </div>
     );

@@ -10,6 +10,7 @@ export default function Recommendations() {
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
     const { logout } = useAuth()
+    const [actionError, setActionError] = useState("")
 
     useEffect(() => {
         async function loadRecommendations() {
@@ -31,6 +32,23 @@ export default function Recommendations() {
         loadRecommendations();
     }, [navigate, logout]);
 
+    async function handleStatus(gameId, status) {
+        try {
+            setActionError("")
+            const body = {
+                status: status
+            }
+            await api.post(`/games/${gameId}/status`, body)
+
+            if(status === "played" || status === "not_interested") {
+                const newRec = recommendations.filter((item) => item.game.id !== gameId)
+                setRecommendations(newRec)
+            }
+        } catch {
+            setActionError("Couldn't save that. Try again.")
+        }
+    }
+
     return (
         <>
             <header className="page-header">
@@ -42,11 +60,14 @@ export default function Recommendations() {
             ) : errorMessage ? (
                 <p className="status-message error">{errorMessage}</p>
             ) : (
-                <div className="game-grid">
-                {recommendations.map((item) =>
-                    <GameCard key={item.game.id} game={item.game} score={item.score} />
-                )}
-                </div>
+                <>
+                    {actionError && <p className="status-message error">{actionError}</p>}
+                    <div className="game-grid">
+                    {recommendations.map((item) =>
+                        <GameCard key={item.game.id} game={item.game} score={item.score} onStatus={handleStatus}/>
+                    )}
+                    </div>
+                </>
             )}
         </>
     );

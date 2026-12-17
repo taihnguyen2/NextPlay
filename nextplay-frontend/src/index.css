@@ -51,6 +51,8 @@ a:hover {
 
 /* ---------- Game card ---------- */
 .game-card {
+    display: flex;
+    flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -89,7 +91,7 @@ a:hover {
     color: var(--text-muted);
 }
 
-/* ---------- Score bar (for the Recommendations page later) ---------- */
+/* ---------- Score bar ---------- */
 .score-bar {
     height: 6px;
     margin: 0 12px 12px;
@@ -102,6 +104,65 @@ a:hover {
     height: 100%;
     background: linear-gradient(90deg, var(--accent), #3ddc97);
     border-radius: 999px;
+}
+
+/* ---------- Card status buttons ---------- */
+.card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 12px 14px;
+    margin-top: auto;
+}
+
+.icon-button {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-button:hover {
+    background: var(--accent-hover);
+}
+
+.icon-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: white;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* hover label */
+.icon-button::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.icon-button:hover::after {
+    opacity: 1;
 }
 
 /* ---------- Forms (Login / Signup / Onboarding) ---------- */
@@ -295,6 +356,7 @@ p.error {
 .nav-links button {
     padding: 8px 16px;
     font-size: 0.9rem;
+    border: 1px solid var(--accent);
 }
 
 /* ---------- Page header ---------- */
