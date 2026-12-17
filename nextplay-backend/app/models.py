@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, Date, DateTime, ARRAY, ForeignKey, CheckConstraint, Enum
+from sqlalchemy import Column, Integer, String, Numeric, Date, DateTime, ARRAY, ForeignKey, CheckConstraint, Enum, UniqueConstraint
 from sqlalchemy.sql import func
 from app.database import Base
 import enum
@@ -46,3 +46,11 @@ class UserGameStatus(Base):
     status = Column(Enum(GameStatus), nullable=False)
     user_rating = Column(Integer, CheckConstraint("user_rating BETWEEN 1 AND 10"))
     updated_at = Column(DateTime, server_default=func.now())
+
+class UserLikedGame(Base):
+    __tablename__ = "user_liked_games"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    game_id = Column(Integer, ForeignKey("games.id"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+    __table_args__ = (UniqueConstraint("user_id", "game_id"),)

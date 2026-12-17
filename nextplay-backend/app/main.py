@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text, func, select
 from sqlalchemy.sql import operators
 from app.database import get_db
-from app.models import Game, User, UserPreferences, UserGameStatus
+from app.models import Game, User, UserPreferences, UserGameStatus, UserLikedGame
 from app.schemas import UserCreate, UserLogin, Preferences, Game_Status_Update
 from app.auth import hash_password, verify_password, create_access_token, get_current_user
 from fastapi.middleware.cors import CORSMiddleware
@@ -165,3 +165,43 @@ def set_game_status(
     
     
     return saved_status
+
+@app.post("/games/{game_id}/like")
+def like_game(
+    game_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    game = db.get(Game, game_id)
+    
+    if game is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Game not found"
+        )
+
+    existing = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id, game_id == UserLikedGame.game_id).first()
+
+    if existing is None:
+        new_like = UserLikedGame(
+            user_id = current_user.id,
+            game_id = game_id
+        )
+        db.add(new_like)
+        db.commit()
+
+    return {"liked": True}
+
+@app.delete("/games/{game_id}/like")
+def unlike_game(
+    game_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    existing = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id, game_id == UserLikedGame.game_id).first()
+
+    if existing:
+        db.delete(existing)
+        db.commit()
+
+    return {"liked": False}
