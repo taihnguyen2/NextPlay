@@ -1,9 +1,11 @@
-MAX_SCORE = 85
+MAX_SCORE = 100
 
-def score_game(game_genres, game_platforms, game_rating, pref_genres, pref_platforms) -> float:
+def score_game(game_genres, game_platforms, game_rating, pref_genres, pref_platforms, liked_genres=None) -> float:
     score = 0
+    pref_liked_genres = set(liked_genres or [])
     pref_genre_set = set(pref_genres or [])
     pref_plat_set = set(pref_platforms or [])
+    
 
     genre_set = set(game_genres or [])
     overlap = genre_set & pref_genre_set
@@ -20,6 +22,11 @@ def score_game(game_genres, game_platforms, game_rating, pref_genres, pref_platf
     if game_rating is not None:
         game_fraction = float(game_rating) / 10
         score += game_fraction * 25
+
+    liked_overlap = genre_set & pref_liked_genres
+    if len(genre_set) > 0:
+        liked_score = len(liked_overlap)/len(genre_set)
+        score += liked_score * 15
 
     score = (score / MAX_SCORE) * 100
     return score

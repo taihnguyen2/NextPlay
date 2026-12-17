@@ -82,7 +82,7 @@ def test_recommendations_sorted_by_score_and_skip_played(client, auth_headers, d
     assert "Already Played" not in titles          
     assert titles[0] == "Perfect Match"            
     assert scores == sorted(scores, reverse=True)  
-    assert scores[0] == 100
+    assert scores[0] == 85
 
 
 def test_status_for_nonexistent_game_returns_404(client, auth_headers):

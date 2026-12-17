@@ -115,6 +115,13 @@ def get_recommendations(
     game_ids = [row.game_id for row in result]
     candidate_games = db.query(Game).filter(Game.id.notin_(game_ids)).all()
 
+    liked_games = db.query(UserLikedGame.game_id).filter(UserLikedGame.user_id == current_user.id).all()
+    liked_ids = [row.game_id for row in liked_games]
+    liked_game_rows = db.query(Game).filter(Game.id.in_(liked_ids)).all()
+    liked_genres = set()
+    for game in liked_game_rows:
+        liked_genres.update(game.genres or [])
+
     scored_games = []
     for game in candidate_games:
         score = score_game(
@@ -123,6 +130,7 @@ def get_recommendations(
             game.rating,
             preferences.preferred_genres,
             preferences.preferred_platforms,
+            liked_genres
         )
         scored_games.append((score, game))
 
