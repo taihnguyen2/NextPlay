@@ -82,6 +82,7 @@ a:hover {
     /* cut long titles off at two lines */
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
