@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 
@@ -82,6 +82,29 @@ export default function Onboarding() {
             setErrorMessage("Couldn't save your preferences. Try again.")
         }
     }
+
+    useEffect(() => {
+        async function loadPreferences() {
+           try {
+            const response = await api.get('/preferences');
+
+            const savedGenres = response.data.preferred_genres || []
+            const savedPlatforms = response.data.preferred_platforms || []
+            setSelectedGenres(savedGenres)
+            setSelectedPlatforms(savedPlatforms)
+
+            if(savedGenres.some((g) => !GENRES.slice(0,10).includes(g))) {
+                setShowAllGenres(true)
+            }
+            if(savedPlatforms.some((p) => !PLATFORMS.slice(0,10).includes(p))) {
+                setShowAllPlatforms(true)
+            }
+           } catch {
+            // New user nothing to load
+           }
+        }
+        loadPreferences()
+    }, []);
 
     const visibleGenres = showAllGenres ? GENRES : GENRES.slice(0,10)
     const visiblePlatforms = showAllPlatforms ? PLATFORMS: PLATFORMS.slice(0,10)

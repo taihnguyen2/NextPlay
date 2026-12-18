@@ -214,3 +214,18 @@ def unlike_game(
         db.commit()
 
     return {"liked": False}
+
+@app.get("/preferences")
+def get_preferences(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    preferences = db.query(UserPreferences).filter(UserPreferences.user_id == current_user.id).first()
+
+    if preferences is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Preferences not set"
+        )
+
+    return preferences

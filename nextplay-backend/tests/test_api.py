@@ -155,3 +155,14 @@ def test_liked_genre_boosts_matching_games(client, auth_headers, db_session):
              client.get("/recommendations", headers=auth_headers).json()}
     assert "Liked Puzzle" not in after          # hearted games are excluded
     assert after["Puzzle Game"] > after["Strategy Game"]
+
+def test_get_preferences(client, auth_headers):
+    missing = client.get("/preferences", headers=auth_headers)
+    assert missing.status_code == 404
+
+    prefs = {"preferred_genres": ["RPG"], "preferred_platforms": ["PC"], "mood_tags": []}
+    client.post("/preferences", headers=auth_headers, json=prefs)
+
+    saved = client.get("/preferences", headers=auth_headers)
+    assert saved.status_code == 200
+    assert saved.json()["preferred_genres"] == ["RPG"]
