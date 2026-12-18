@@ -22,8 +22,14 @@ export default function Signup() {
             await api.post('/signup', body);
             await login(email,password);
             navigate('/onboarding');
-        } catch {
-            setErrorMessage("Email already being used");
+        } catch (err) {
+            if(err.response?.status === 409) {
+                setErrorMessage("That email is already registered")
+            } else if(err.response?.status === 422) {
+                setErrorMessage("Enter a valid email and a password of at least 8 characters")
+            } else {
+                setErrorMessage("Couldn't sign up. Try again.")
+            }
         }
     }
 
@@ -35,12 +41,15 @@ export default function Signup() {
                     placeholder="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    required
                 /> 
                 <input
                     type="password"
                     placeholder="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={8}
                 />
             {errorMessage && <p>{errorMessage}</p>}
             <button type="submit">Sign up</button>

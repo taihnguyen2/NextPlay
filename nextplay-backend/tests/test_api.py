@@ -166,3 +166,12 @@ def test_get_preferences(client, auth_headers):
     saved = client.get("/preferences", headers=auth_headers)
     assert saved.status_code == 200
     assert saved.json()["preferred_genres"] == ["RPG"]
+
+def test_signup_rejects_invalid_email(client):
+    response = client.post("/signup", json={"email": "asdflkadsf;kj", "password": "testpass123"})
+    assert response.status_code == 422
+
+
+def test_signup_rejects_short_password(client):
+    response = client.post("/signup", json={"email": "short@example.com", "password": "short"})
+    assert response.status_code == 422
