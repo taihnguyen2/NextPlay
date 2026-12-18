@@ -31,6 +31,7 @@ export default function Onboarding() {
     const [step, setStep] = useState(1);
     const [showAllGenres,setShowAllGenres] = useState(false);
     const [showAllPlatforms, setShowAllPlatforms] = useState(false);
+    const [submitting, setSubmitting] = useState(false)
 
     function toggleGenre(genre) {
         if(selectedGenres.includes(genre)) {
@@ -75,11 +76,14 @@ export default function Onboarding() {
             preferred_platforms: selectedPlatforms,
             mood_tags: []
         }
+        setSubmitting(true)
         try {
             await api.post('/preferences', body)
             navigate('/recommendations')
         } catch {
             setErrorMessage("Couldn't save your preferences. Try again.")
+        } finally {
+            setSubmitting(false)
         }
     }
 
@@ -191,7 +195,12 @@ export default function Onboarding() {
                         >
                             Back
                         </button>
-                        <button type="submit">Save Preferences</button>
+                        <button 
+                        type="submit"
+                        disabled={submitting}
+                        >
+                        {submitting ? "Saving..." : "Save preferences"}
+                        </button>
                     </div>
                 </>
             )}

@@ -9,10 +9,12 @@ export default function Signup() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
     async function handleSubmit(e) {
         e.preventDefault(); 
         setErrorMessage("");
+        setSubmitting(true)
 
         try {
             const body = {
@@ -30,6 +32,8 @@ export default function Signup() {
             } else {
                 setErrorMessage("Couldn't sign up. Try again.")
             }
+        } finally {
+            setSubmitting(false)
         }
     }
 
@@ -52,7 +56,12 @@ export default function Signup() {
                     minLength={8}
                 />
             {errorMessage && <p>{errorMessage}</p>}
-            <button type="submit">Sign up</button>
+            <button 
+            type="submit"
+            disabled={submitting}
+            >
+                {submitting ? "Signing up..." : "Sign up"}
+            </button>
             <p>
                 Already have an account? <Link to ="/login">Log in</Link>
             </p>

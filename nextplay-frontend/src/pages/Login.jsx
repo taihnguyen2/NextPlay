@@ -8,15 +8,20 @@ export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const [submitting, setSubmitting] = useState(false)
 
     async function handleSubmit(e) {
         e.preventDefault(); 
         setErrorMessage("");
+        setSubmitting(true);
+
         try {
             await login(email, password);
             navigate('/recommendations');
         } catch {
             setErrorMessage("Incorrect email or password");
+        } finally {
+            setSubmitting(false)
         }
     }
 
@@ -28,15 +33,22 @@ export default function Login() {
                     placeholder="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    required
                 /> 
                 <input
                     type="password"
                     placeholder="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    required
                 />
             {errorMessage && <p>{errorMessage}</p>}
-            <button type="submit">Log in</button>
+            <button 
+            type="submit"
+            disabled={submitting}
+            >
+            {submitting ? "Logging in..." : "Log in"}
+            </button>
             <p>
                 Don't have an account? <Link to="/signup">Sign up</Link>
             </p>
