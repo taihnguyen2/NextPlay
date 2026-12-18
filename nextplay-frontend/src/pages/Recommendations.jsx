@@ -4,6 +4,8 @@ import api from '../api/client';
 import GameCard from '../components/GameCard';
 import { useAuth } from '../context/AuthContext'
 
+const PAGE_SIZE = 30;
+
 export default function Recommendations() {
     const navigate = useNavigate();
     const [recommendations, setRecommendations] = useState([]);
@@ -11,12 +13,18 @@ export default function Recommendations() {
     const [errorMessage, setErrorMessage] = useState("");
     const { logout } = useAuth()
     const [actionError, setActionError] = useState("")
+    const [hasMore, setHasMore] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [loadMoreError, setLoadMoreError] = useState("");
 
     useEffect(() => {
         async function loadRecommendations() {
             try {
-                const response = await api.get('/recommendations?limit=30')
+                const response = await api.get(`/recommendations?limit=${PAGE_SIZE}&offset=0`)
                 setRecommendations(response.data)
+                if(response.data.length < PAGE_SIZE) {
+                    setHasMore(false)
+                }
             } catch (err) {
                 if(err.response?.status === 400) {
                     navigate('/onboarding')
@@ -31,6 +39,27 @@ export default function Recommendations() {
         }
         loadRecommendations();
     }, [navigate, logout]);
+
+    async function loadMore() {
+        setLoadingMore(true)
+
+        try {
+            setLoadMoreError("")
+            const offset = recommendations.length
+            const response = await api.get(`/recommendations?limit=${PAGE_SIZE}&offset=${offset}`)
+            const existingIds = new Set(recommendations.map((item) => item.game.id))
+            const newItems = response.data.filter((item) => !existingIds.has(item.game.id))
+            setRecommendations([...recommendations, ...newItems])
+
+            if(response.data.length < PAGE_SIZE) {
+                setHasMore(false)
+            }
+        } catch {
+            setLoadMoreError("Couldn't load more games. Try again.")
+        } finally {
+            setLoadingMore(false)
+        }
+    }
 
     async function handleStatus(gameId, status) {
         try {
@@ -89,6 +118,17 @@ export default function Recommendations() {
                         />
                     )}
                     </div>
+                    {loadMoreError && <p className="status-message error">{loadMoreError}</p>}
+                    {hasMore && (
+                        <button
+                            type="button"
+                            className="load-more"
+                            disabled={loadingMore}
+                            onClick={loadMore}
+                        >
+                            {loadingMore ? "Loading..." : "Load more"}
+                        </button>
+                    )}
                 </>
             )}
         </>

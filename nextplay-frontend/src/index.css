@@ -458,3 +458,10 @@ p.error {
 .heart-button:hover::after {
     opacity: 1;
 }
+
+/* ---------- Load more ---------- */
+.load-more {
+    display: block;
+    margin: 0 auto 48px;
+    padding: 12px 32px;
+}
