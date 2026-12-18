@@ -6,6 +6,7 @@ import Onboarding from './pages/Onboarding';
 import Home from './pages/Home'
 import Recommendations from './pages/Recommendations';
 import NavBar from './components/NavBar'
+import PublicOnlyRoute from './components/PublicOnlyRoute'
 
 function App() {
   return (
@@ -13,8 +14,8 @@ function App() {
       <NavBar/>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+        <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
         <Route path="/recommendations" element={<ProtectedRoute><Recommendations/></ProtectedRoute>} />
         <Route path="/onboarding" element={<ProtectedRoute><Onboarding/></ProtectedRoute>} />
       </Routes>
