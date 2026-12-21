@@ -498,8 +498,9 @@ p.error {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  max-width: 1400px;
+  margin: 20px auto 0;
   padding: 0 24px;
-  margin: 20px 0 0;
 }
 
 .filter-bar select {
