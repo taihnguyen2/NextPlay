@@ -16,9 +16,13 @@ export default function Recommendations() {
     const [hasMore, setHasMore] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     useEffect(() => {
         async function loadRecommendations() {
+            setLoading(true)
+            setHasMore(true)
+            setErrorMessage("")
             try {
                 const response = await api.get(`/recommendations?limit=${PAGE_SIZE}&offset=0`)
                 setRecommendations(response.data)
@@ -38,7 +42,7 @@ export default function Recommendations() {
             }
         }
         loadRecommendations();
-    }, [navigate, logout]);
+    }, [navigate, logout, refreshKey]);
 
     async function loadMore() {
         setLoadingMore(true)
@@ -93,6 +97,12 @@ export default function Recommendations() {
         }
     }
 
+    function handleRefresh() {
+        setRefreshKey((k) => k + 1)
+    }
+
+    const needsRefresh = recommendations.some((item) => item.liked)
+
     return (
         <>
             <header className="page-header">
@@ -106,6 +116,12 @@ export default function Recommendations() {
             ) : (
                 <>
                     {actionError && <p className="status-message error">{actionError}</p>}
+                    {needsRefresh && (
+                        <div className="refresh-banner">
+                            <span>Your likes changed your picks.</span>
+                            <button type="button" onClick={handleRefresh}>Update recommendations</button>
+                        </div>
+                    )}
                     <div className="game-grid">
                     {recommendations.map((item) =>
                         <GameCard 
