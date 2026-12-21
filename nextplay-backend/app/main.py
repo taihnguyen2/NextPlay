@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import text, func, select
-from sqlalchemy.sql import operators
+from sqlalchemy import text
 from app.database import get_db
 from app.models import Game, User, UserPreferences, UserGameStatus, UserLikedGame
 from app.schemas import UserCreate, UserLogin, Preferences, Game_Status_Update
@@ -31,13 +30,11 @@ def filter_games(genre: str | None = None, platform: str | None = None, db: Sess
                 offset: int = 0):
     query = db.query(Game).order_by(Game.rating.desc().nulls_last(), Game.id)
 
-    if platform:
-        platform_string = func.array_to_string(Game.platforms, ",").ilike(f"%{platform}%")
-        query = query.filter(platform_string)
-    
     if genre:
-        genre_string = func.array_to_string(Game.genres, ",").ilike(f"%{genre}%")
-        query = query.filter(genre_string)
+        query = query.filter(Game.genres.any(genre))
+    
+    if platform:
+        query = query.filter(Game.platforms.any(platform))
 
     result = query.offset(offset).limit(limit).all()
     return result
@@ -98,6 +95,8 @@ def set_preferences(prefs: Preferences, current_user: User = Depends(get_current
 
 @app.get("/recommendations")
 def get_recommendations(
+    genre: str | None = None,
+    platform: str | None = None,
     limit: int = 10,
     offset: int = 0,
     current_user: User = Depends(get_current_user),
@@ -121,7 +120,15 @@ def get_recommendations(
     for game in liked_game_rows:
         liked_genres.update(game.genres or [])
 
-    candidate_games = db.query(Game).filter(Game.id.notin_(game_ids + liked_ids)).all()
+    query = db.query(Game).filter(Game.id.notin_(game_ids + liked_ids))
+
+    if genre:
+        query = query.filter(Game.genres.any(genre))
+
+    if platform:
+        query = query.filter(Game.platforms.any(platform))
+
+    candidate_games = query.all()
 
     scored_games = []
     for game in candidate_games:

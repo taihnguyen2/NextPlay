@@ -175,3 +175,28 @@ def test_signup_rejects_invalid_email(client):
 def test_signup_rejects_short_password(client):
     response = client.post("/signup", json={"email": "short@example.com", "password": "short"})
     assert response.status_code == 422
+
+# ---------- Filters ----------
+
+def test_genre_and_platform_filters_match_exactly(client, auth_headers, db_session):
+    db_session.add_all([
+        Game(external_id=40, title="Switch Puzzle", genres=["Puzzle"],
+             platforms=["Nintendo Switch"], rating=7.0),
+        Game(external_id=41, title="Switch 2 Puzzle", genres=["Puzzle"],
+             platforms=["Nintendo Switch 2"], rating=8.0),
+        Game(external_id=42, title="Switch Racing", genres=["Racing"],
+             platforms=["Nintendo Switch"], rating=9.0),
+    ])
+    db_session.commit()
+    client.post("/preferences", headers=auth_headers, json={
+        "preferred_genres": ["Puzzle"],
+        "preferred_platforms": ["Nintendo Switch"],
+        "mood_tags": [],
+    })
+
+    filters = {"genre": "Puzzle", "platform": "Nintendo Switch"}
+    games = client.get("/games", params=filters).json()
+    recs = client.get("/recommendations", params=filters, headers=auth_headers).json()
+
+    assert [g["title"] for g in games] == ["Switch Puzzle"]
+    assert [r["game"]["title"] for r in recs] == ["Switch Puzzle"]
