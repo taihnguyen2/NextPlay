@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
 import FilterBar from '../components/FilterBar';
@@ -14,8 +14,12 @@ export default function Home() {
     const [loadMoreError, setLoadMoreError] = useState("");
     const [genre, setGenre] = useState("");
     const [platform, setPlatform] = useState("");
+    const listVersion = useRef(0);
 
     useEffect(() => {
+        let ignore = false;
+        listVersion.current += 1;
+
         async function loadGames() {
             setLoading(true)
             setHasMore(true)
@@ -25,32 +29,51 @@ export default function Home() {
                 const response = await api.get('/games', {
                     params: { limit: PAGE_SIZE, offset: 0, genre, platform }
                 });
-                setGames(response.data);
+                if(ignore) {
+                    return
+                }
+                setGames(response.data)
                 if(response.data.length < PAGE_SIZE) {
                     setHasMore(false)
                 }
             } catch {
-                setErrorMessage("Couldn't load games. Is the server running?")
+                if(!ignore) {
+                    setErrorMessage("Couldn't load games. Is the server running?")
+                }
+                
             } finally {
-                setLoading(false)
+                if (!ignore) {
+                    setLoading(false)
+                }
             }
         }
         loadGames();
+
+        return () => {
+            ignore = true
+        };
     }, [genre, platform]);
 
     async function loadMore() {
+        const version = listVersion.current;
         setLoadingMore(true)
+
         try {
             setLoadMoreError("")
             const response = await api.get('/games', {
                 params: {limit: PAGE_SIZE, offset: games.length, genre, platform}
             })
-            setGames([...games, ...response.data])
+            if(version !== listVersion.current) {
+                return
+            }
+            setGames((current) => [...current, ...response.data])
             if(response.data.length < PAGE_SIZE) {
                 setHasMore(false)
             }
         } catch {
-            setLoadMoreError("Couldn't load more games. Try again.")
+            if(version === listVersion.current) {
+                setLoadMoreError("Couldn't load more games. Try again.")
+            }
         } finally {
             setLoadingMore(false)
         }

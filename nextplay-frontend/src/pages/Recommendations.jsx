@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
@@ -20,8 +20,12 @@ export default function Recommendations() {
     const [refreshKey, setRefreshKey] = useState(0);
     const [genre, setGenre] = useState("");
     const [platform, setPlatform] = useState("");
+    const listVersion = useRef(0);
 
     useEffect(() => {
+        let ignore = false;
+        listVersion.current += 1;
+
         async function loadRecommendations() {
             setLoading(true)
             setHasMore(true)
@@ -32,26 +36,38 @@ export default function Recommendations() {
                 const response = await api.get('/recommendations', {
                     params: {limit: PAGE_SIZE, offset: 0, genre, platform}
                 })
+                if(ignore) {
+                    return
+                }
                 setRecommendations(response.data)
                 if(response.data.length < PAGE_SIZE) {
                     setHasMore(false)
                 }
             } catch (err) {
-                if(err.response?.status === 400) {
-                    navigate('/onboarding')
-                } else if(err.response?.status === 401) {
-                    logout()
-                } else {
-                    setErrorMessage("Couldn't load games. Is the server running?")
+                if(!ignore) {
+                    if(err.response?.status === 400) {
+                        navigate('/onboarding')
+                    } else if(err.response?.status === 401) {
+                        logout()
+                    } else {
+                        setErrorMessage("Couldn't load games. Is the server running?")
+                    }
                 }
             } finally {
-                setLoading(false)
+                if(!ignore) {
+                    setLoading(false)
+                }
             }
         }
         loadRecommendations();
+
+        return () => {
+            ignore = true;
+        }
     }, [navigate, logout, refreshKey, genre, platform]);
 
     async function loadMore() {
+        const version = listVersion.current
         setLoadingMore(true)
 
         try {
@@ -60,15 +76,22 @@ export default function Recommendations() {
             const response = await api.get('/recommendations', {
                 params: {limit: PAGE_SIZE, offset, genre, platform}
             })
-            const existingIds = new Set(recommendations.map((item) => item.game.id))
-            const newItems = response.data.filter((item) => !existingIds.has(item.game.id))
-            setRecommendations([...recommendations, ...newItems])
+            if(version !== listVersion.current) {
+                return
+            }
+            setRecommendations((current) => {
+                const existingIds = new Set(current.map((item) => item.game.id))
+                const newItems = response.data.filter((item) => !existingIds.has(item.game.id))
+                return [...current, ...newItems]
+            })
 
             if(response.data.length < PAGE_SIZE) {
                 setHasMore(false)
             }
         } catch {
-            setLoadMoreError("Couldn't load more games. Try again.")
+            if(version === listVersion.current) {
+                setLoadMoreError("Couldn't load more games. Try again.")
+            }
         } finally {
             setLoadingMore(false)
         }
@@ -83,8 +106,7 @@ export default function Recommendations() {
             await api.post(`/games/${gameId}/status`, body)
 
             if(status === "played" || status === "not_interested") {
-                const newRec = recommendations.filter((item) => item.game.id !== gameId)
-                setRecommendations(newRec)
+                setRecommendations((current) => current.filter((item) => item.game.id !== gameId))
             }
         } catch {
             setActionError("Couldn't save that. Try again.")
@@ -100,7 +122,7 @@ export default function Recommendations() {
                 await api.post(`/games/${gameId}/like`)
             }
 
-            setRecommendations(recommendations.map((item) => item.game.id === gameId ? {...item, liked:!liked} : item))
+            setRecommendations((current) => current.map((item) => item.game.id === gameId ? {...item, liked: !liked} : item))
         } catch {
             setActionError("Couldn't update that. Try again.")
         }
