@@ -1,8 +1,15 @@
 import { GENRES, PLATFORMS } from '../constants';
 
-function FilterBar({ genre, platform, onGenreChange, onPlatformChange }) {
+function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange }) {
   return (
     <div className="filter-bar">
+      <input
+        type="search"
+        placeholder="Search games"
+        aria-label="Search games by title"
+        value={search}
+        onChange={(e) => onSearchChange(e.target.value)}
+      />
       <select
         aria-label="Filter by genre"
         value={genre}
@@ -25,10 +32,11 @@ function FilterBar({ genre, platform, onGenreChange, onPlatformChange }) {
         ))}
       </select>
 
-        {(genre || platform) && (
+        {(genre || platform || search) && (
             <button type="button" onClick={() => {
                 onGenreChange("")
                 onPlatformChange("")
+                onSearchChange("")
             }}>
             Clear filters
             </button>

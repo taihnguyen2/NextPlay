@@ -4,6 +4,7 @@ import api from '../api/client';
 import GameCard from '../components/GameCard';
 import { useAuth } from '../context/AuthContext'
 import FilterBar from '../components/FilterBar';
+import useDebounce from '../hooks/useDebounce';
 
 const PAGE_SIZE = 30;
 
@@ -21,6 +22,8 @@ export default function Recommendations() {
     const [genre, setGenre] = useState("");
     const [platform, setPlatform] = useState("");
     const listVersion = useRef(0);
+    const [search, setSearch] = useState("");
+    const debouncedSearch = useDebounce(search.trim(), 300)
 
     useEffect(() => {
         let ignore = false;
@@ -34,7 +37,7 @@ export default function Recommendations() {
 
             try {
                 const response = await api.get('/recommendations', {
-                    params: {limit: PAGE_SIZE, offset: 0, genre, platform}
+                    params: {limit: PAGE_SIZE, offset: 0, genre, platform, search: debouncedSearch}
                 })
                 if(ignore) {
                     return
@@ -64,7 +67,7 @@ export default function Recommendations() {
         return () => {
             ignore = true;
         }
-    }, [navigate, logout, refreshKey, genre, platform]);
+    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch]);
 
     async function loadMore() {
         const version = listVersion.current
@@ -74,7 +77,7 @@ export default function Recommendations() {
             setLoadMoreError("")
             const offset = recommendations.length
             const response = await api.get('/recommendations', {
-                params: {limit: PAGE_SIZE, offset, genre, platform}
+                params: {limit: PAGE_SIZE, offset, genre, platform, search: debouncedSearch}
             })
             if(version !== listVersion.current) {
                 return
@@ -145,6 +148,8 @@ export default function Recommendations() {
                 platform={platform}
                 onGenreChange={setGenre}
                 onPlatformChange={setPlatform}
+                search={search}
+                onSearchChange={setSearch}
             />
             {loading ? (
                 <p className="status-message">Loading games...</p>

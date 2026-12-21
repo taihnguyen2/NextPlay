@@ -25,9 +25,14 @@ def health_check(db: Session = Depends(get_db)):
     return {"status": "ok", "db_check": result}
 
 @app.get("/games")
-def filter_games(genre: str | None = None, platform: str | None = None, db: Session = Depends(get_db),
-                limit: int = 20,
-                offset: int = 0):
+def filter_games(
+    genre: str | None = None, 
+    platform: str | None = None, 
+    db: Session = Depends(get_db),
+    limit: int = 20,
+    offset: int = 0,
+    search: str | None = None
+):
     query = db.query(Game).order_by(Game.rating.desc().nulls_last(), Game.id)
 
     if genre:
@@ -35,6 +40,9 @@ def filter_games(genre: str | None = None, platform: str | None = None, db: Sess
     
     if platform:
         query = query.filter(Game.platforms.any(platform))
+
+    if search:
+        query = query.filter(Game.title.icontains(search, autoescape=True))
 
     result = query.offset(offset).limit(limit).all()
     return result
@@ -99,6 +107,7 @@ def get_recommendations(
     platform: str | None = None,
     limit: int = 10,
     offset: int = 0,
+    search: str | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -128,7 +137,10 @@ def get_recommendations(
     if platform:
         query = query.filter(Game.platforms.any(platform))
 
-    candidate_games = query.all()
+    if search:
+        query = query.filter(Game.title.icontains(search, autoescape=True))
+
+    candidate_games = query.order_by(Game.id).all()
 
     scored_games = []
     for game in candidate_games:

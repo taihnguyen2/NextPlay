@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
 import FilterBar from '../components/FilterBar';
+import useDebounce from '../hooks/useDebounce'
 
 const PAGE_SIZE = 20;
 
@@ -15,6 +16,8 @@ export default function Home() {
     const [genre, setGenre] = useState("");
     const [platform, setPlatform] = useState("");
     const listVersion = useRef(0);
+    const [search, setSearch] = useState("")
+    const debouncedSearch = useDebounce(search.trim(), 300)
 
     useEffect(() => {
         let ignore = false;
@@ -27,7 +30,7 @@ export default function Home() {
             setLoadMoreError("")
             try {
                 const response = await api.get('/games', {
-                    params: { limit: PAGE_SIZE, offset: 0, genre, platform }
+                    params: { limit: PAGE_SIZE, offset: 0, genre, platform, search: debouncedSearch }
                 });
                 if(ignore) {
                     return
@@ -52,7 +55,7 @@ export default function Home() {
         return () => {
             ignore = true
         };
-    }, [genre, platform]);
+    }, [genre, platform, debouncedSearch]);
 
     async function loadMore() {
         const version = listVersion.current;
@@ -61,7 +64,7 @@ export default function Home() {
         try {
             setLoadMoreError("")
             const response = await api.get('/games', {
-                params: {limit: PAGE_SIZE, offset: games.length, genre, platform}
+                params: {limit: PAGE_SIZE, offset: games.length, genre, platform, search: debouncedSearch}
             })
             if(version !== listVersion.current) {
                 return
@@ -90,6 +93,8 @@ export default function Home() {
                 platform={platform}
                 onGenreChange={setGenre}
                 onPlatformChange={setPlatform}
+                search={search}
+                onSearchChange={setSearch}
             />
             {loading ? (
                 <p className="status-message">Loading games…</p>

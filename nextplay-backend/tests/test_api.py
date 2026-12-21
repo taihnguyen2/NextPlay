@@ -200,3 +200,25 @@ def test_genre_and_platform_filters_match_exactly(client, auth_headers, db_sessi
 
     assert [g["title"] for g in games] == ["Switch Puzzle"]
     assert [r["game"]["title"] for r in recs] == ["Switch Puzzle"]
+
+def test_search_matches_part_of_title(client, auth_headers, db_session):
+    db_session.add_all([
+        Game(external_id=50, title="The Legend of Zelda", genres=["Adventure"],
+             platforms=["Nintendo Switch"], rating=9.0),
+        Game(external_id=51, title="Hades", genres=["Indie"],
+             platforms=["Nintendo Switch"], rating=9.0),
+    ])
+    db_session.commit()
+    client.post("/preferences", headers=auth_headers, json={
+        "preferred_genres": ["Adventure"],
+        "preferred_platforms": ["Nintendo Switch"],
+        "mood_tags": [],
+    })
+
+    games = client.get("/games", params={"search": "zelda"}).json()
+    recs = client.get("/recommendations", params={"search": "zelda"}, headers=auth_headers).json()
+    wildcard = client.get("/games", params={"search": "%"}).json()
+
+    assert [g["title"] for g in games] == ["The Legend of Zelda"]
+    assert [r["game"]["title"] for r in recs] == ["The Legend of Zelda"]
+    assert wildcard == []
