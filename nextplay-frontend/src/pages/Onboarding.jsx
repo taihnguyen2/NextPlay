@@ -1,27 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
-
-const GENRES = [
-    "Adventure", "Role-playing (RPG)", "Shooter", "Strategy", "Simulator",
-    "Platform", "Puzzle", "Indie", "Fighting", "Racing",
-    // shown after "Show more"
-    "Sport", "Arcade", "Hack and slash/Beat 'em up", "Tactical",
-    "Real Time Strategy (RTS)", "Turn-based strategy (TBS)", "Point-and-click",
-    "Visual Novel", "MOBA", "Music", "Card & Board Game", "Quiz/Trivia", "Pinball",
-];
-
-const PLATFORMS = [
-    "PC (Microsoft Windows)", "PlayStation 5", "Xbox Series X|S", "Nintendo Switch",
-    "Nintendo Switch 2", "PlayStation 4", "Xbox One", "Mac", "iOS", "Android",
-    // shown after "Show more"
-    "Linux", "Meta Quest 3", "Meta Quest 2", "PlayStation VR2", "SteamVR",
-    "PlayStation 3", "Xbox 360", "Wii U", "Wii", "Nintendo 3DS", "Nintendo DS",
-    "PlayStation Vita", "PlayStation Portable", "PlayStation 2", "PlayStation",
-    "Xbox", "Nintendo GameCube", "Nintendo 64", "Super Nintendo Entertainment System",
-    "Nintendo Entertainment System", "Game Boy Advance", "Game Boy Color", "Game Boy",
-    "Dreamcast", "Sega Saturn", "Sega Mega Drive/Genesis", "DOS", "Web browser", "Arcade",
-];
+import { GENRES, PLATFORMS } from '../constants'
 
 export default function Onboarding() {
     const navigate = useNavigate();

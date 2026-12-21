@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
 import { useAuth } from '../context/AuthContext'
+import FilterBar from '../components/FilterBar';
 
 const PAGE_SIZE = 30;
 
@@ -17,14 +18,20 @@ export default function Recommendations() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
+    const [genre, setGenre] = useState("");
+    const [platform, setPlatform] = useState("");
 
     useEffect(() => {
         async function loadRecommendations() {
             setLoading(true)
             setHasMore(true)
             setErrorMessage("")
+            setLoadMoreError("")
+
             try {
-                const response = await api.get(`/recommendations?limit=${PAGE_SIZE}&offset=0`)
+                const response = await api.get('/recommendations', {
+                    params: {limit: PAGE_SIZE, offset: 0, genre, platform}
+                })
                 setRecommendations(response.data)
                 if(response.data.length < PAGE_SIZE) {
                     setHasMore(false)
@@ -42,7 +49,7 @@ export default function Recommendations() {
             }
         }
         loadRecommendations();
-    }, [navigate, logout, refreshKey]);
+    }, [navigate, logout, refreshKey, genre, platform]);
 
     async function loadMore() {
         setLoadingMore(true)
@@ -50,7 +57,9 @@ export default function Recommendations() {
         try {
             setLoadMoreError("")
             const offset = recommendations.length
-            const response = await api.get(`/recommendations?limit=${PAGE_SIZE}&offset=${offset}`)
+            const response = await api.get('/recommendations', {
+                params: {limit: PAGE_SIZE, offset, genre, platform}
+            })
             const existingIds = new Set(recommendations.map((item) => item.game.id))
             const newItems = response.data.filter((item) => !existingIds.has(item.game.id))
             setRecommendations([...recommendations, ...newItems])
@@ -109,6 +118,12 @@ export default function Recommendations() {
                 <h1>Recommended for you</h1>
                 <p>Ranked by how well each game matches your genres, platforms, and rating.</p>
             </header>
+            <FilterBar
+                genre={genre}
+                platform={platform}
+                onGenreChange={setGenre}
+                onPlatformChange={setPlatform}
+            />
             {loading ? (
                 <p className="status-message">Loading games...</p>
             ) : errorMessage ? (
@@ -122,6 +137,7 @@ export default function Recommendations() {
                             <button type="button" onClick={handleRefresh}>Update recommendations</button>
                         </div>
                     )}
+                    {recommendations.length === 0 && !hasMore && <p className="status-message">No games match those filters.</p>}
                     <div className="game-grid">
                     {recommendations.map((item) =>
                         <GameCard 

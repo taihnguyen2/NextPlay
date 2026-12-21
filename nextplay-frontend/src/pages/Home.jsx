@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
+import FilterBar from '../components/FilterBar';
 
 const PAGE_SIZE = 20;
 
@@ -8,14 +9,22 @@ export default function Home() {
     const [games, setGames] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
-    const [hasMore, setHasMore] = useState(true)
-    const [loadingMore, setLoadingMore] = useState(false)
-    const [loadMoreError, setLoadMoreError] = useState("")
+    const [hasMore, setHasMore] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [loadMoreError, setLoadMoreError] = useState("");
+    const [genre, setGenre] = useState("");
+    const [platform, setPlatform] = useState("");
 
     useEffect(() => {
         async function loadGames() {
+            setLoading(true)
+            setHasMore(true)
+            setErrorMessage("")
+            setLoadMoreError("")
             try {
-                const response = await api.get(`/games?limit=${PAGE_SIZE}&offset=0`);
+                const response = await api.get('/games', {
+                    params: { limit: PAGE_SIZE, offset: 0, genre, platform }
+                });
                 setGames(response.data);
                 if(response.data.length < PAGE_SIZE) {
                     setHasMore(false)
@@ -27,13 +36,15 @@ export default function Home() {
             }
         }
         loadGames();
-    }, []);
+    }, [genre, platform]);
 
     async function loadMore() {
         setLoadingMore(true)
         try {
             setLoadMoreError("")
-            const response = await api.get(`/games?limit=${PAGE_SIZE}&offset=${games.length}`)
+            const response = await api.get('/games', {
+                params: {limit: PAGE_SIZE, offset: games.length, genre, platform}
+            })
             setGames([...games, ...response.data])
             if(response.data.length < PAGE_SIZE) {
                 setHasMore(false)
@@ -51,12 +62,19 @@ export default function Home() {
                 <h1>Top rated games</h1>
                 <p>The highest-rated games on IGDB. Sign up to get picks matched to your taste.</p>
             </header>
+            <FilterBar
+                genre={genre}
+                platform={platform}
+                onGenreChange={setGenre}
+                onPlatformChange={setPlatform}
+            />
             {loading ? (
                 <p className="status-message">Loading games…</p>
             ) : errorMessage ? (
                 <p className="status-message error">{errorMessage}</p>
             ) : (
                 <>
+                    {games.length === 0 && <p className="status-message">No games match those filters.</p>}
                     <div className="game-grid">
                         {games.map((game) => (<GameCard key={game.id} game={game}/>))}
                     </div>
