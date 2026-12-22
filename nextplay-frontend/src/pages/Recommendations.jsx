@@ -6,8 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import FilterBar from '../components/FilterBar';
 import Toast from '../components/Toast';
 import useDebounce from '../hooks/useDebounce';
-
-const PAGE_SIZE = 30;
+import usePageSize from '../hooks/usePageSize';
 
 const STATUS_MESSAGES = {
     played: (title) => `Marked ${title} as played`,
@@ -33,6 +32,7 @@ export default function Recommendations() {
     const debouncedSearch = useDebounce(search.trim(), 300)
     const [toast, setToast] = useState(null);
     const closeToast = useCallback(() => setToast(null), []);
+    const [pageSize, setPageSize] = usePageSize();
 
     useEffect(() => {
         let ignore = false;
@@ -46,13 +46,13 @@ export default function Recommendations() {
 
             try {
                 const response = await api.get('/recommendations', {
-                    params: {limit: PAGE_SIZE, offset: 0, genre, platform, search: debouncedSearch}
+                    params: {limit: pageSize, offset: 0, genre, platform, search: debouncedSearch}
                 })
                 if(ignore) {
                     return
                 }
                 setRecommendations(response.data)
-                if(response.data.length < PAGE_SIZE) {
+                if(response.data.length < pageSize) {
                     setHasMore(false)
                 }
             } catch (err) {
@@ -76,7 +76,7 @@ export default function Recommendations() {
         return () => {
             ignore = true;
         }
-    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch]);
+    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch, pageSize]);
 
     async function loadMore() {
         const version = listVersion.current
@@ -86,7 +86,7 @@ export default function Recommendations() {
             setLoadMoreError("")
             const offset = recommendations.length
             const response = await api.get('/recommendations', {
-                params: {limit: PAGE_SIZE, offset, genre, platform, search: debouncedSearch}
+                params: {limit: pageSize, offset, genre, platform, search: debouncedSearch}
             })
             if(version !== listVersion.current) {
                 return
@@ -97,7 +97,7 @@ export default function Recommendations() {
                 return [...current, ...newItems]
             })
 
-            if(response.data.length < PAGE_SIZE) {
+            if(response.data.length < pageSize) {
                 setHasMore(false)
             }
         } catch {
@@ -160,6 +160,8 @@ export default function Recommendations() {
                 onPlatformChange={setPlatform}
                 search={search}
                 onSearchChange={setSearch}
+                pageSize={pageSize}
+                onPageSizeChange={setPageSize}
             />
             {loading ? (
                 <p className="status-message">Loading games...</p>

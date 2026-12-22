@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.database import get_db
@@ -29,7 +29,7 @@ def filter_games(
     genre: str | None = None, 
     platform: str | None = None, 
     db: Session = Depends(get_db),
-    limit: int = 20,
+    limit: int = Query(20, ge=1, le=100),
     offset: int = 0,
     search: str | None = None
 ):
@@ -122,7 +122,7 @@ def set_preferences(prefs: Preferences, current_user: User = Depends(get_current
 def get_recommendations(
     genre: str | None = None,
     platform: str | None = None,
-    limit: int = 10,
+    limit: int = Query(10, ge=1, le=100),
     offset: int = 0,
     search: str | None = None,
     current_user: User = Depends(get_current_user),

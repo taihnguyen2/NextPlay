@@ -260,3 +260,7 @@ def test_recommendations_keep_backlog_and_return_status(client, auth_headers, db
     recs = client.get("/recommendations", headers=auth_headers).json()
 
     assert [(r["game"]["title"], r["status"]) for r in recs] == [("Saved", "backlog")]
+
+def test_games_rejects_limit_over_100(client):
+    assert client.get("/games", params={"limit": 100}).status_code == 200
+    assert client.get("/games", params={"limit": 101}).status_code == 422

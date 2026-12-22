@@ -1,6 +1,7 @@
 import { GENRES, PLATFORMS } from '../constants';
+import { PAGE_SIZES } from '../hooks/usePageSize';
 
-function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange }) {
+function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange, pageSize, onPageSizeChange }) {
   return (
     <div className="filter-bar">
       <input
@@ -29,6 +30,16 @@ function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, o
         <option value="">All platforms</option>
         {PLATFORMS.map((item) => (
             <option key={item} value={item}>{item}</option>
+        ))}
+      </select>
+
+      <select
+        aria-label="Games per page"
+        value={pageSize}
+        onChange={(e) => onPageSizeChange(Number(e.target.value))}
+      >
+        {PAGE_SIZES.map((item) => (
+          <option key={item} value={item}>Show {item}</option>
         ))}
       </select>
 

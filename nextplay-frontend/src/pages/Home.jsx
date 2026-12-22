@@ -2,9 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
 import FilterBar from '../components/FilterBar';
-import useDebounce from '../hooks/useDebounce'
-
-const PAGE_SIZE = 20;
+import useDebounce from '../hooks/useDebounce';
+import usePageSize from '../hooks/usePageSize';
 
 export default function Home() {
     const [games, setGames] = useState([]);
@@ -18,6 +17,7 @@ export default function Home() {
     const listVersion = useRef(0);
     const [search, setSearch] = useState("")
     const debouncedSearch = useDebounce(search.trim(), 300)
+    const [pageSize, setPageSize] = usePageSize()
 
     useEffect(() => {
         let ignore = false;
@@ -30,13 +30,13 @@ export default function Home() {
             setLoadMoreError("")
             try {
                 const response = await api.get('/games', {
-                    params: { limit: PAGE_SIZE, offset: 0, genre, platform, search: debouncedSearch }
+                    params: { limit: pageSize, offset: 0, genre, platform, search: debouncedSearch }
                 });
                 if(ignore) {
                     return
                 }
                 setGames(response.data)
-                if(response.data.length < PAGE_SIZE) {
+                if(response.data.length < pageSize) {
                     setHasMore(false)
                 }
             } catch {
@@ -55,7 +55,7 @@ export default function Home() {
         return () => {
             ignore = true
         };
-    }, [genre, platform, debouncedSearch]);
+    }, [genre, platform, debouncedSearch, pageSize]);
 
     async function loadMore() {
         const version = listVersion.current;
@@ -64,13 +64,13 @@ export default function Home() {
         try {
             setLoadMoreError("")
             const response = await api.get('/games', {
-                params: {limit: PAGE_SIZE, offset: games.length, genre, platform, search: debouncedSearch}
+                params: {limit: pageSize, offset: games.length, genre, platform, search: debouncedSearch}
             })
             if(version !== listVersion.current) {
                 return
             }
             setGames((current) => [...current, ...response.data])
-            if(response.data.length < PAGE_SIZE) {
+            if(response.data.length < pageSize) {
                 setHasMore(false)
             }
         } catch {
@@ -95,6 +95,8 @@ export default function Home() {
                 onPlatformChange={setPlatform}
                 search={search}
                 onSearchChange={setSearch}
+                pageSize={pageSize}
+                onPageSizeChange={setPageSize}
             />
             {loading ? (
                 <p className="status-message">Loading games…</p>
