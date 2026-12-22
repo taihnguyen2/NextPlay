@@ -136,8 +136,13 @@ def get_recommendations(
             detail = "User preferences not set"
         )
 
-    result = db.query(UserGameStatus.game_id).filter(UserGameStatus.user_id == current_user.id, UserGameStatus.status.in_(['not_interested', 'played'])).all()
-    game_ids = [row.game_id for row in result]
+    status_rows = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id).all()
+    status_by_game = {row.game_id: row.status for row in status_rows}
+
+    game_ids = [
+        game_id for game_id, game_status in status_by_game.items()
+        if game_status in ("played", "not_interested")
+    ]
 
     liked_games = db.query(UserLikedGame.game_id).filter(UserLikedGame.user_id == current_user.id).all()
     liked_ids = [row.game_id for row in liked_games]
@@ -173,7 +178,7 @@ def get_recommendations(
 
     scored_games.sort(key=lambda x: x[0], reverse=True)
     limit_games = scored_games[offset: offset + limit]
-    return [{"game": game, "score": round(score), "liked": game.id in liked_ids} for score, game in limit_games]
+    return [{"game": game, "score": round(score), "liked": game.id in liked_ids, "status": status_by_game.get(game.id)} for score, game in limit_games]
 
 @app.post("/games/{game_id}/status")
 def set_game_status(

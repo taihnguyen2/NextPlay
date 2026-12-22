@@ -245,3 +245,18 @@ def test_my_games_combines_statuses_and_likes(client, auth_headers, db_session):
         ("B Hearted", None, True),
         ("C Both", "backlog", True),
     ]
+
+def test_recommendations_keep_backlog_and_return_status(client, auth_headers, db_session):
+    saved = Game(external_id=70, title="Saved", genres=["Puzzle"], platforms=["PC"], rating=8.0)
+    finished = Game(external_id=71, title="Finished", genres=["Puzzle"], platforms=["PC"], rating=8.0)
+    db_session.add_all([saved, finished])
+    db_session.commit()
+    client.post("/preferences", headers=auth_headers, json={
+        "preferred_genres": ["Puzzle"], "preferred_platforms": ["PC"], "mood_tags": [],
+    })
+    client.post(f"/games/{saved.id}/status", headers=auth_headers, json={"status": "backlog"})
+    client.post(f"/games/{finished.id}/status", headers=auth_headers, json={"status": "played"})
+
+    recs = client.get("/recommendations", headers=auth_headers).json()
+
+    assert [(r["game"]["title"], r["status"]) for r in recs] == [("Saved", "backlog")]
