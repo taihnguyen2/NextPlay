@@ -84,6 +84,23 @@ def login(credentials: UserLogin, db : Session = Depends(get_db)):
 def get_me(current_user: User = Depends(get_current_user)):
     return {"id": current_user.id, "email": current_user.email}
 
+@app.get("/me/games")
+def get_my_games(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    status_rows = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id).all()
+
+    status_by_game = {row.game_id: row.status for row in status_rows}
+
+    liked_rows = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id).all()
+    liked_ids = {row.game_id for row in liked_rows}
+
+    all_ids = set(status_by_game) | liked_ids
+
+    games = db.query(Game).filter(Game.id.in_(all_ids)).order_by(Game.title).all()
+    return [{"game": game, "status": status_by_game.get(game.id), "liked": game.id in liked_ids} for game in games]
+
 @app.post("/preferences")
 def set_preferences(prefs: Preferences, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     existing = db.query(UserPreferences).filter(current_user.id == UserPreferences.user_id).first()
@@ -248,3 +265,17 @@ def get_preferences(
         )
 
     return preferences
+
+@app.delete("/games/{game_id}/status")
+def remove_game_status(
+    game_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    existing = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id, game_id == UserGameStatus.game_id).first()
+
+    if existing:
+        db.delete(existing)
+        db.commit()
+
+    return {"status": None}

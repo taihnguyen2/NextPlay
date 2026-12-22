@@ -8,8 +8,6 @@ from app.models import Game, UserGameStatus, UserLikedGame
 CREDS = {"email": "tai@example.com", "password": "supersecret"}
 
 
-# ---------- Auth ----------
-
 def test_signup_then_login_returns_token(client):
     signup = client.post("/signup", json=CREDS)
     login = client.post("/login", json=CREDS)
@@ -45,9 +43,6 @@ def test_duplicate_signup_is_rejected(client):
     second = client.post("/signup", json=CREDS)
 
     assert second.status_code == 409
-
-
-# ---------- Recommendations ----------
 
 def test_recommendations_without_preferences_returns_400(client, auth_headers):
     response = client.get("/recommendations", headers=auth_headers)
@@ -104,8 +99,6 @@ def test_status_rating_out_of_range_returns_422(client, auth_headers, db_session
 
     assert response.status_code == 422
 
-# ---------- Likes ----------
-
 def test_like_and_unlike_game(client, auth_headers, db_session):
     game = Game(external_id=20, title="Likeable", genres=["Puzzle"],
                 platforms=["PC"], rating=7.0)
@@ -117,7 +110,7 @@ def test_like_and_unlike_game(client, auth_headers, db_session):
     assert first.status_code == 200
     assert second.status_code == 200
     assert second.json() == {"liked": True}
-    assert db_session.query(UserLikedGame).count() == 1   # liking twice doesn't duplicate
+    assert db_session.query(UserLikedGame).count() == 1
 
     unlike = client.delete(f"/games/{game.id}/like", headers=auth_headers)
     assert unlike.json() == {"liked": False}
@@ -153,7 +146,7 @@ def test_liked_genre_boosts_matching_games(client, auth_headers, db_session):
 
     after = {r["game"]["title"]: r["score"] for r in
              client.get("/recommendations", headers=auth_headers).json()}
-    assert "Liked Puzzle" not in after          # hearted games are excluded
+    assert "Liked Puzzle" not in after
     assert after["Puzzle Game"] > after["Strategy Game"]
 
 def test_get_preferences(client, auth_headers):
@@ -175,8 +168,6 @@ def test_signup_rejects_invalid_email(client):
 def test_signup_rejects_short_password(client):
     response = client.post("/signup", json={"email": "short@example.com", "password": "short"})
     assert response.status_code == 422
-
-# ---------- Filters ----------
 
 def test_genre_and_platform_filters_match_exactly(client, auth_headers, db_session):
     db_session.add_all([
@@ -222,3 +213,35 @@ def test_search_matches_part_of_title(client, auth_headers, db_session):
     assert [g["title"] for g in games] == ["The Legend of Zelda"]
     assert [r["game"]["title"] for r in recs] == ["The Legend of Zelda"]
     assert wildcard == []
+
+def test_my_games_combines_statuses_and_likes(client, auth_headers, db_session):
+    played = Game(external_id=60, title="A Played", genres=["Puzzle"], platforms=["PC"])
+    hearted = Game(external_id=61, title="B Hearted", genres=["Puzzle"], platforms=["PC"])
+    both = Game(external_id=62, title="C Both", genres=["Puzzle"], platforms=["PC"])
+    untouched = Game(external_id=63, title="D Untouched", genres=["Puzzle"], platforms=["PC"])
+    db_session.add_all([played, hearted, both, untouched])
+    db_session.commit()
+
+    client.post(f"/games/{played.id}/status", headers=auth_headers, json={"status": "played"})
+    client.post(f"/games/{hearted.id}/like", headers=auth_headers)
+    client.post(f"/games/{both.id}/status", headers=auth_headers, json={"status": "backlog"})
+    client.post(f"/games/{both.id}/like", headers=auth_headers)
+
+    def my_games():
+        items = client.get("/me/games", headers=auth_headers).json()
+        return [(i["game"]["title"], i["status"], i["liked"]) for i in items]
+
+    assert my_games() == [
+        ("A Played", "played", False),
+        ("B Hearted", None, True),
+        ("C Both", "backlog", True),
+    ]
+
+    for _ in range(2):
+        response = client.delete(f"/games/{played.id}/status", headers=auth_headers)
+        assert response.status_code == 200
+
+    assert my_games() == [
+        ("B Hearted", None, True),
+        ("C Both", "backlog", True),
+    ]
