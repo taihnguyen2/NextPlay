@@ -1,12 +1,19 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import GameCard from '../components/GameCard';
 import { useAuth } from '../context/AuthContext'
 import FilterBar from '../components/FilterBar';
+import Toast from '../components/Toast';
 import useDebounce from '../hooks/useDebounce';
 
 const PAGE_SIZE = 30;
+
+const STATUS_MESSAGES = {
+    played: (title) => `Marked ${title} as played`,
+    backlog: (title) => `Added ${title} to your backlog`,
+    not_interested: (title) => `${title} won't be recommended again`,
+};
 
 export default function Recommendations() {
     const navigate = useNavigate();
@@ -24,6 +31,8 @@ export default function Recommendations() {
     const listVersion = useRef(0);
     const [search, setSearch] = useState("");
     const debouncedSearch = useDebounce(search.trim(), 300)
+    const [toast, setToast] = useState(null);
+    const closeToast = useCallback(() => setToast(null), []);
 
     useEffect(() => {
         let ignore = false;
@@ -101,16 +110,17 @@ export default function Recommendations() {
     }
 
     async function handleStatus(gameId, status) {
+        const title = recommendations.find((item) => item.game.id === gameId)?.game.title ?? "Game"
         try {
             setActionError("")
-            const body = {
-                status: status
-            }
-            await api.post(`/games/${gameId}/status`, body)
+            await api.post(`/games/${gameId}/status`, { status })
 
             if(status === "played" || status === "not_interested") {
                 setRecommendations((current) => current.filter((item) => item.game.id !== gameId))
+            } else {
+                setRecommendations((current) => current.map((item) => item.game.id === gameId ? {...item, status} : item))
             }
+            setToast({ text: STATUS_MESSAGES[status](title) })
         } catch {
             setActionError("Couldn't save that. Try again.")
         }
@@ -172,6 +182,7 @@ export default function Recommendations() {
                         game={item.game} 
                         score={item.score} 
                         liked={item.liked}
+                        status={item.status}
                         onStatus={handleStatus}
                         onLike={handleLike}
                         />
@@ -190,6 +201,7 @@ export default function Recommendations() {
                     )}
                 </>
             )}
+            <Toast toast={toast} onClose={closeToast} />
         </>
     );
 }

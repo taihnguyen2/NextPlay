@@ -19,6 +19,7 @@ export default function Navbar() {
                 {token ? (
                     <>  
                         <NavLink to="/recommendations">My recommendations</NavLink>
+                        <NavLink to="/my-games">My games</NavLink>
                         <NavLink to="/onboarding">Edit preferences</NavLink>
                         <button onClick={handleLogout}>Log out</button>
                     </>

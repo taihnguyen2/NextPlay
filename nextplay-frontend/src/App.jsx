@@ -5,8 +5,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home'
 import Recommendations from './pages/Recommendations';
-import NavBar from './components/NavBar'
-import PublicOnlyRoute from './components/PublicOnlyRoute'
+import NavBar from './components/NavBar';
+import PublicOnlyRoute from './components/PublicOnlyRoute';
+import MyGames from './pages/MyGames';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
         <Route path="/recommendations" element={<ProtectedRoute><Recommendations/></ProtectedRoute>} />
         <Route path="/onboarding" element={<ProtectedRoute><Onboarding/></ProtectedRoute>} />
+        <Route path="/my-games" element={<ProtectedRoute><MyGames/></ProtectedRoute>} />
       </Routes>
     </>
   );
