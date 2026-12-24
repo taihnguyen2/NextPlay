@@ -151,7 +151,7 @@ def get_recommendations(
     for game in liked_game_rows:
         liked_genres.update(game.genres or [])
 
-    query = db.query(Game).filter(Game.id.notin_(game_ids + liked_ids))
+    query = db.query(Game.id, Game.genres, Game.platforms, Game.rating).filter(Game.id.notin_(game_ids + liked_ids))
 
     if genre:
         query = query.filter(Game.genres.any(genre))
@@ -178,7 +178,19 @@ def get_recommendations(
 
     scored_games.sort(key=lambda x: x[0], reverse=True)
     limit_games = scored_games[offset: offset + limit]
-    return [{"game": game, "score": round(score), "liked": game.id in liked_ids, "status": status_by_game.get(game.id)} for score, game in limit_games]
+    page_ids = [game.id for score, game in limit_games]
+    full_games = db.query(Game).filter(Game.id.in_(page_ids)).all()
+    games_by_id = {game.id: game for game in full_games}
+
+    return [
+        {
+            "game": games_by_id[game.id],
+            "score": round(score),
+            "liked": game.id in liked_ids,
+            "status": status_by_game.get(game.id),
+        }
+        for score, game in limit_games
+    ]
 
 @app.post("/games/{game_id}/status")
 def set_game_status(
