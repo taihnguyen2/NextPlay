@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, Date, DateTime, ARRAY, ForeignKey, CheckConstraint, Enum, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Numeric, Date, DateTime, ARRAY, ForeignKey, CheckConstraint, Enum, UniqueConstraint, Text
 from sqlalchemy.sql import func
 from app.database import Base
 import enum
@@ -29,6 +29,12 @@ class Game(Base):
     released_date = Column(Date)
     background_image = Column(String)
     last_synced_at = Column(DateTime, server_default=func.now())
+    summary = Column(Text)
+    developer = Column(String)
+    screenshots = Column(ARRAY(String))
+    themes = Column(ARRAY(String))
+    game_modes = Column(ARRAY(String))
+    rating_count = Column(Integer)
 
 class UserPreferences(Base):
     __tablename__ = "user_preferences"

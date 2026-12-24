@@ -1,5 +1,5 @@
 import httpx
-from datetime import date
+from datetime import date, timedelta
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models import Game
@@ -26,11 +26,14 @@ def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
     }
     # IGDB uses its own query language (IGDB Query Language / IGDB-QL)
     body = f"""
-        fields name, genres.name, platforms.name, rating, aggregated_rating,
-               summary, first_release_date, cover.url, tags;
-        where rating != null;
-        limit {limit};
-        offset {offset};
+    fields name, genres.name, platforms.name, rating, rating_count,
+           summary, first_release_date, cover.url, screenshots.url,
+           themes.name, game_modes.name,
+           involved_companies.developer, involved_companies.company.name;
+    where rating != null & rating_count >= 20;
+    sort rating_count desc;
+    limit {limit};
+    offset {offset};
     """
     response = httpx.post(IGDB_GAMES_URL, headers=headers, content=body)
     response.raise_for_status()
@@ -42,31 +45,45 @@ def upsert_game(db: Session, game_data: dict):
 
     genres = [g["name"] for g in game_data.get("genres", [])]
     platforms = [p["name"] for p in game_data.get("platforms", [])]
+    themes = [t["name"] for t in game_data.get("themes", [])]
+    game_modes = [m["name"] for m in game_data.get("game_modes", [])]
+
+    screenshots = [
+        "https:" + s["url"].replace("t_thumb", "t_screenshot_big") for s in game_data.get("screenshots", [])
+    ]
+
+    developer = None
+    for company in game_data.get("involved_companies", []):
+        if company.get("developer"):
+            developer = company["company"]["name"]
+            break
+
     released = None
     if game_data.get("first_release_date"):
-        released = date.fromtimestamp(game_data["first_release_date"])
+        released = date(1970, 1, 1) + timedelta(seconds=game_data["first_release_date"])
     cover_url = None
     if game_data.get("cover", {}).get("url"):
         cover_url = "https:" + game_data["cover"]["url"].replace("t_thumb", "t_cover_big")
 
+    values = {
+        "title": game_data["name"],
+        "genres": genres,
+        "platforms": platforms,
+        "rating": game_data["rating"] / 10 if game_data.get("rating") else None,
+        "released_date": released,
+        "background_image": cover_url,
+        "summary": game_data.get("summary"),
+        "developer": developer,
+        "screenshots": screenshots,
+        "themes": themes,
+        "game_modes": game_modes,
+        "rating_count": game_data.get("rating_count")
+    }
     if existing:
-        existing.title = game_data["name"]
-        existing.genres = genres
-        existing.platforms = platforms
-        existing.rating = game_data.get("rating", 0) / 10 if game_data.get("rating") else None
-        existing.released_date = released
-        existing.background_image = cover_url
+        for field, value in values.items():
+            setattr(existing, field, value)
     else:
-        new_game = Game(
-            external_id=game_data["id"],  # reusing this column name for the external ID
-            title=game_data["name"],
-            genres=genres,
-            platforms=platforms,
-            rating=game_data.get("rating", 0) / 10 if game_data.get("rating") else None,
-            released_date=released,
-            background_image=cover_url
-        )
-        db.add(new_game)
+        db.add(Game(external_id=game_data["id"], **values))
 
 
 def run_sync(total_games: int = 2000):

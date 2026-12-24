@@ -57,3 +57,30 @@ def test_upsert_game_updates_existing_game():
     db.add.assert_not_called()
     assert existing.title == "The Witcher 3: Wild Hunt"
     assert existing.rating == pytest.approx(8.53)
+
+def test_upsert_game_saves_details():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+
+    upsert_game(db, {
+        **fake_game,
+        "summary": "A monster hunter looks for his daughter.",
+        "rating_count": 4000,
+        "themes": [{"name": "Fantasy"}],
+        "game_modes": [{"name": "Single player"}],
+        "screenshots": [{"url": "//images.igdb.com/igdb/image/upload/t_thumb/abc.jpg"}],
+        "involved_companies": [
+            {"company": {"name": "Some Publisher"}, "developer": False},
+            {"company": {"name": "CD Projekt RED"}, "developer": True},
+        ],
+    })
+
+    game = db.add.call_args.args[0]
+    assert game.summary == "A monster hunter looks for his daughter."
+    assert game.rating_count == 4000
+    assert game.themes == ["Fantasy"]
+    assert game.game_modes == ["Single player"]
+    assert game.developer == "CD Projekt RED"
+    assert game.screenshots == [
+        "https://images.igdb.com/igdb/image/upload/t_screenshot_big/abc.jpg"
+    ]
