@@ -296,3 +296,15 @@ def remove_game_status(
         db.commit()
 
     return {"status": None}
+
+@app.get("/games/{game_id}")
+def get_game(game_id: int, db: Session = Depends(get_db)):
+    game = db.get(Game, game_id)
+
+    if game is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Game not found"
+        )
+
+    return game

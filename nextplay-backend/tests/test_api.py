@@ -264,3 +264,16 @@ def test_recommendations_keep_backlog_and_return_status(client, auth_headers, db
 def test_games_rejects_limit_over_100(client):
     assert client.get("/games", params={"limit": 100}).status_code == 200
     assert client.get("/games", params={"limit": 101}).status_code == 422
+
+def test_get_game_returns_details_or_404(client, db_session):
+    game = Game(external_id=80, title="Hades", genres=["Indie"], platforms=["PC"],
+                summary="Escape the underworld.", developer="Supergiant Games")
+    db_session.add(game)
+    db_session.commit()
+
+    found = client.get(f"/games/{game.id}")
+    assert found.status_code == 200
+    assert found.json()["title"] == "Hades"
+    assert found.json()["developer"] == "Supergiant Games"
+
+    assert client.get("/games/999999").status_code == 404
