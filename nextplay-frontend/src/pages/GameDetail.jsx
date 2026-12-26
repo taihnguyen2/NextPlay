@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/client';
 
 export default function GameDetail() {
@@ -7,6 +7,8 @@ export default function GameDetail() {
     const [game, setGame] = useState(null);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
+    const navigate = useNavigate();
+    const location = useLocation();
 
     useEffect(() => {
         async function loadGame() {
@@ -27,6 +29,14 @@ export default function GameDetail() {
         loadGame();
     }, [id]);
 
+    function goBack() {
+        if(location.key === "default") {
+            navigate('/')
+        } else {
+            navigate(-1)
+        }
+    }
+
     
     if(loading) {
         return <p className="status-message">Loading game...</p>
@@ -38,6 +48,7 @@ export default function GameDetail() {
 
     return (
         <div className="detail">
+            <button type="button" className="back-button" onClick={goBack}>← Back</button>
             <img className="detail-cover" src={game.background_image ?? "/placeholder.svg"} alt={game.title} />
             <div>
                 <h1>{game.title}</h1>

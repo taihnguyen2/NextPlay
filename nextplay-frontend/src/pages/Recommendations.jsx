@@ -7,6 +7,7 @@ import FilterBar from '../components/FilterBar';
 import Toast from '../components/Toast';
 import useDebounce from '../hooks/useDebounce';
 import usePageSize from '../hooks/usePageSize';
+import useSavedState from '../hooks/useSavedState';
 
 const STATUS_MESSAGES = {
     played: (title) => `Marked ${title} as played`,
@@ -25,14 +26,15 @@ export default function Recommendations() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
-    const [genre, setGenre] = useState("");
-    const [platform, setPlatform] = useState("");
+    const [genre, setGenre] = useSavedState("recs-genre", "");
+    const [platform, setPlatform] = useSavedState("recs-platform", "");
     const listVersion = useRef(0);
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useSavedState("recs-search", "");
     const debouncedSearch = useDebounce(search.trim(), 300)
     const [toast, setToast] = useState(null);
     const closeToast = useCallback(() => setToast(null), []);
     const [pageSize, setPageSize] = usePageSize();
+
 
     useEffect(() => {
         let ignore = false;

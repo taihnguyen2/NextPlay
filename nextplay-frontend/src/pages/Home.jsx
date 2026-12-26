@@ -4,6 +4,7 @@ import GameCard from '../components/GameCard';
 import FilterBar from '../components/FilterBar';
 import useDebounce from '../hooks/useDebounce';
 import usePageSize from '../hooks/usePageSize';
+import useSavedState from '../hooks/useSavedState';
 
 export default function Home() {
     const [games, setGames] = useState([]);
@@ -12,12 +13,13 @@ export default function Home() {
     const [hasMore, setHasMore] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
-    const [genre, setGenre] = useState("");
-    const [platform, setPlatform] = useState("");
+    const [genre, setGenre] = useSavedState("home-genre", "");
+    const [platform, setPlatform] = useSavedState("home-platform", "");
     const listVersion = useRef(0);
-    const [search, setSearch] = useState("")
+    const [search, setSearch] = useSavedState("home-search", "");
     const debouncedSearch = useDebounce(search.trim(), 300)
     const [pageSize, setPageSize] = usePageSize()
+
 
     useEffect(() => {
         let ignore = false;
