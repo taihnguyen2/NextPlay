@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const STATUS_LABELS = {
     played: "Played",
     backlog: "Backlog",
@@ -7,10 +9,12 @@ const STATUS_LABELS = {
 export default function GameCard({ game, score, liked, status, onStatus, onLike, onUndo }) {
     return (
         <div className="game-card">
-            <img
-                src={game.background_image ?? "/placeholder.svg"}
-                alt={game.title}
-            />
+            <Link to={`/games/${game.id}`}>
+                <img
+                    src={game.background_image ?? "/placeholder.svg"}
+                    alt={game.title}
+                />
+            </Link>
             {status && <span className="status-badge">{STATUS_LABELS[status]}</span>}
             {onLike && (
                 <button
@@ -25,7 +29,7 @@ export default function GameCard({ game, score, liked, status, onStatus, onLike,
                     </svg>
                 </button>
             )}
-            <h3>{game.title}</h3>
+            <h3><Link to={`/games/${game.id}`}>{game.title}</Link></h3>
 
             {score !== undefined ? (
                 <>

@@ -8,6 +8,7 @@ import Recommendations from './pages/Recommendations';
 import NavBar from './components/NavBar';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
 import MyGames from './pages/MyGames';
+import GameDetail from './pages/GameDetail';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/recommendations" element={<ProtectedRoute><Recommendations/></ProtectedRoute>} />
         <Route path="/onboarding" element={<ProtectedRoute><Onboarding/></ProtectedRoute>} />
         <Route path="/my-games" element={<ProtectedRoute><MyGames/></ProtectedRoute>} />
+        <Route path="/games/:id" element={<GameDetail />} />
       </Routes>
     </>
   );
