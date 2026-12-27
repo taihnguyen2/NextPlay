@@ -23,7 +23,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
 }
 
@@ -707,138 +707,6 @@ p.error {
   color: var(--text);
 }
 
-/* ---------- Game detail page ---------- */
-.detail {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 32px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 40px 24px;
-}
-
-.detail-cover {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
-
-.detail h1 {
-  padding: 0;
-  font-size: 2.2rem;
-}
-
-.detail-meta {
-  margin: 8px 0 20px;
-  color: var(--text-muted);
-}
-
-.detail-summary {
-  max-width: 70ch;
-  white-space: pre-line;
-}
-
-.screenshots {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.screenshots img {
-  width: 100%;
-  border-radius: 10px;
-  display: block;
-}
-
-@media (max-width: 700px) {
-  .detail {
-    grid-template-columns: 1fr;
-  }
-}
-
-.back-button {
-  grid-column: 1 / -1;
-  justify-self: start;
-  width: auto;
-  height: 40px;
-  margin: 0;
-  padding: 0 18px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.back-button:hover {
-  background: var(--surface-hover);
-}
-
-/* ---------- Detail page info ---------- */
-.platform-list,
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.platform-list li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 0.9rem;
-}
-
-.platform-list svg {
-  width: 18px;
-  height: 18px;
-}
-
-.tag-list li {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(124, 92, 255, 0.16);
-  font-size: 0.85rem;
-}
-
-.detail-info {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  align-items: baseline;
-  gap: 14px 16px;
-  margin: 28px 0 0;
-}
-
-.detail-info dt {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.detail-info dd {
-  margin: 0;
-}
-
-@media (max-width: 480px) {
-  .detail-info {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .detail-info dd {
-    margin-bottom: 12px;
-  }
-}
-
 /* ---------- Detail page buttons ---------- */
 .game-actions {
   display: flex;
@@ -872,4 +740,268 @@ p.error {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
+}
+
+/* ---------- Heading font ---------- */
+h1,
+h2,
+.navbar .logo {
+  font-family: "Chakra Petch", "Figtree Variable", sans-serif;
+  letter-spacing: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+@media (max-width: 800px) {
+  .navbar,
+  .nav-links {
+    flex-wrap: wrap;
+  }
+
+  .navbar {
+    height: auto;
+    gap: 12px;
+  }
+}
+
+/* ---------- Game detail page ---------- */
+.detail {
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.detail-backdrop {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 520px;
+  transform: translateX(-50%);
+  background-position: center 25%;
+  background-size: cover;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.back-button {
+  width: auto;
+  height: 40px;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: var(--surface-hover);
+}
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: end;
+  gap: 32px;
+  margin: 28px 0 40px;
+}
+
+.detail-cover {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.detail h1 {
+  padding: 0;
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.detail-meta {
+  margin: 10px 0 20px;
+  color: #c3c5d3;
+  font-size: 1.05rem;
+}
+
+.detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.detail-rating strong {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: #3ddc97;
+  color: #0c1a14;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.detail-rating small {
+  display: block;
+  color: #c3c5d3;
+  font-size: 0.85rem;
+}
+
+.detail .game-actions {
+  margin: 0;
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 32px;
+}
+
+.detail h2 {
+  margin: 32px 0 10px;
+  font-size: 1.4rem;
+}
+
+.detail-summary {
+  max-width: 70ch;
+  margin: 0;
+  color: #d3d5e0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.detail-side {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.detail-info {
+  margin: 0;
+}
+
+.detail-info dt {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.detail-info dd {
+  margin: 0 0 22px;
+}
+
+.detail-info dd:last-child {
+  margin-bottom: 0;
+}
+
+.platform-list,
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+
+.platform-list svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tag-list li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.22);
+  font-size: 0.88rem;
+}
+
+/* ---------- Screenshot gallery ---------- */
+.gallery-main {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.gallery-thumbs button {
+  flex: 0 0 132px;
+  width: 132px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.gallery-thumbs button:hover {
+  background: none;
+  opacity: 1;
+}
+
+.gallery-thumbs button.active {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.gallery-thumbs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .detail-cover {
+    width: 170px;
+  }
 }
