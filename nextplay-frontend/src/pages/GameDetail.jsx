@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/client';
+import TagList from '../components/TagList';
+import PlatformList from '../components/PlatformList';
 
 export default function GameDetail() {
     const { id } = useParams();
@@ -55,8 +57,25 @@ export default function GameDetail() {
                 <p className="detail-meta">
                     {game.developer ?? "Unknown developer"}
                     {game.rating && ` · ${game.rating} / 10`}
+                    {game.rating_count && ` (${game.rating_count.toLocaleString()} ratings)`}
                 </p>
                 <p className="detail-summary">{game.summary ?? "No summary available."}</p>
+                <dl className="detail-info">
+                    <dt>Platforms</dt>
+                    <dd><PlatformList platforms={game.platforms} /></dd>
+                    <dt>Genres</dt>
+                    <dd><TagList items={game.genres} /></dd>
+                    <dt>Themes</dt>
+                    <dd><TagList items={game.themes} /></dd>
+                    <dt>Game Modes</dt>
+                    <dd><TagList items={game.game_modes} /></dd>
+                    <dt>Released</dt>
+                    <dd>
+                        {game.released_date
+                            ? new Date(`${game.released_date}T00:00`).toLocaleDateString("en-US", { dateStyle: "long" })
+                            : "Unknown"}
+                    </dd>
+                </dl>
             </div>
             <div className="screenshots">
                 {(game.screenshots ?? []).map((url) => <img key={url} src={url} alt={`${game.title} screenshot`} />)}
