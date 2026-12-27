@@ -277,3 +277,16 @@ def test_get_game_returns_details_or_404(client, db_session):
     assert found.json()["developer"] == "Supergiant Games"
 
     assert client.get("/games/999999").status_code == 404
+
+def test_get_my_game_returns_status_and_like(client, auth_headers, db_session):
+    game = Game(external_id=90, title="Hades", genres=["Indie"], platforms=["PC"])
+    db_session.add(game)
+    db_session.commit()
+    url = f"/me/games/{game.id}"
+
+    assert client.get(url, headers=auth_headers).json() == {"status": None, "liked": False}
+
+    client.post(f"/games/{game.id}/status", headers=auth_headers, json={"status": "backlog"})
+    client.post(f"/games/{game.id}/like", headers=auth_headers)
+
+    assert client.get(url, headers=auth_headers).json() == {"status": "backlog", "liked": True}

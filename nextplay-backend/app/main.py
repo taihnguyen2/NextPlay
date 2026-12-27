@@ -101,6 +101,20 @@ def get_my_games(
     games = db.query(Game).filter(Game.id.in_(all_ids)).order_by(Game.title).all()
     return [{"game": game, "status": status_by_game.get(game.id), "liked": game.id in liked_ids} for game in games]
 
+@app.get("/me/games/{game_id}")
+def get_my_game(
+    game_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    status_row = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id, game_id == UserGameStatus.game_id).first()
+    like_row = existing = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id, game_id == UserLikedGame.game_id).first()
+
+    return {
+        "status": status_row.status if status_row else None,
+        "liked": like_row is not None
+    }
+
 @app.post("/preferences")
 def set_preferences(prefs: Preferences, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     existing = db.query(UserPreferences).filter(current_user.id == UserPreferences.user_id).first()
