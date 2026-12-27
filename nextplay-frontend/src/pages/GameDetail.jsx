@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import TagList from '../components/TagList';
 import PlatformList from '../components/PlatformList';
+import GameActions from '../components/GameActions';
 
 export default function GameDetail() {
     const { id } = useParams();
@@ -55,6 +56,7 @@ export default function GameDetail() {
             <div>
                 <h1>{game.title}</h1>
                 <p className="detail-meta">
+                    <GameActions gameId={game.id} />
                     {game.developer ?? "Unknown developer"}
                     {game.rating && ` · ${game.rating} / 10`}
                     {game.rating_count && ` (${game.rating_count.toLocaleString()} ratings)`}
