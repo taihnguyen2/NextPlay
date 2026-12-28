@@ -4,10 +4,19 @@ from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models import Game
 from app.config import settings
+from sqlalchemy import func
 
 TWITCH_AUTH_URL = "https://id.twitch.tv/oauth2/token"
 IGDB_GAMES_URL = "https://api.igdb.com/v4/games"
 
+STORES = {
+    "store.steampowered.com": "Steam",
+    "gog.com": "GOG",
+    "epicgames.com": "Epic Games",
+    "playstation.com": "PlayStation",
+    "xbox.com": "Xbox",
+    "nintendo.com": "Nintendo",
+}
 
 def get_access_token() -> str:
     response = httpx.post(TWITCH_AUTH_URL, params={
@@ -29,7 +38,9 @@ def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
     fields name, genres.name, platforms.name, rating, rating_count,
            summary, first_release_date, cover.url, screenshots.url,
            themes.name, game_modes.name,
-           involved_companies.developer, involved_companies.company.name;
+           involved_companies.developer, involved_companies.company.name,
+           involved_companies.publisher, aggregated_rating, player_perspectives.name,
+           similar_games, videos.name, videos.video_id, websites.url;
     where rating != null & rating_count >= 20;
     sort rating_count desc;
     limit {limit};
@@ -39,6 +50,13 @@ def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
     response.raise_for_status()
     return response.json()
 
+def store_links(websites: list[dict]) -> list[dict]:
+    links = {}
+    for site in websites:
+        for domain, name in STORES.items():
+            if domain in site["url"]:
+                links.setdefault(name, site["url"])
+    return [{"name": name, "url": url} for name, url in links.items()]
 
 def upsert_game(db: Session, game_data: dict):
     existing = db.query(Game).filter(Game.external_id == game_data["id"]).first()
@@ -47,15 +65,28 @@ def upsert_game(db: Session, game_data: dict):
     platforms = [p["name"] for p in game_data.get("platforms", [])]
     themes = [t["name"] for t in game_data.get("themes", [])]
     game_modes = [m["name"] for m in game_data.get("game_modes", [])]
+    perspectives = [p["name"] for p in game_data.get("player_perspectives", [])]
 
     screenshots = [
         "https:" + s["url"].replace("t_thumb", "t_screenshot_big") for s in game_data.get("screenshots", [])
     ]
 
+    publisher = None
+    for company in game_data.get("involved_companies", []):
+        if company.get("publisher"):
+            publisher = company["company"]["name"]
+            break
+
     developer = None
     for company in game_data.get("involved_companies", []):
         if company.get("developer"):
             developer = company["company"]["name"]
+            break
+
+    trailer_id = None
+    for video in game_data.get("videos", []):
+        if "trailer" in video.get("name", "").lower():
+            trailer_id = video["video_id"]
             break
 
     released = None
@@ -77,7 +108,14 @@ def upsert_game(db: Session, game_data: dict):
         "screenshots": screenshots,
         "themes": themes,
         "game_modes": game_modes,
-        "rating_count": game_data.get("rating_count")
+        "rating_count": game_data.get("rating_count"),
+        "critic_score": game_data["aggregated_rating"] / 10 if game_data.get("aggregated_rating") else None,
+        "similar_ids": game_data.get("similar_games", []),
+        "links": store_links(game_data.get("websites", [])),
+        "perspectives": perspectives,
+        "publisher": publisher,
+        "trailer_id": trailer_id,
+        "last_synced_at": func.now()
     }
     if existing:
         for field, value in values.items():

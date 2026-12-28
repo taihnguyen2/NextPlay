@@ -9,6 +9,12 @@ COLUMNS = {
     "themes": "VARCHAR[]",
     "game_modes": "VARCHAR[]",
     "rating_count": "INTEGER",
+    "trailer_id": "VARCHAR",
+    "publisher": "VARCHAR",
+    "critic_score": "NUMERIC(3, 1)",
+    "perspectives": "VARCHAR[]",
+    "similar_ids": "INTEGER[]",
+    "links": "JSON",
 }
 
 with engine.begin() as connection:

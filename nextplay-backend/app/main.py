@@ -108,7 +108,7 @@ def get_my_game(
     db: Session = Depends(get_db)
 ):
     status_row = db.query(UserGameStatus).filter(current_user.id == UserGameStatus.user_id, game_id == UserGameStatus.game_id).first()
-    like_row = existing = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id, game_id == UserLikedGame.game_id).first()
+    like_row = db.query(UserLikedGame).filter(current_user.id == UserLikedGame.user_id, game_id == UserLikedGame.game_id).first()
 
     return {
         "status": status_row.status if status_row else None,

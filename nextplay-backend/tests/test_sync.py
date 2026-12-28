@@ -84,3 +84,35 @@ def test_upsert_game_saves_details():
     assert game.screenshots == [
         "https://images.igdb.com/igdb/image/upload/t_screenshot_big/abc.jpg"
     ]
+
+def test_upsert_game_saves_extra_details():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+
+    upsert_game(db, {
+        **fake_game,
+        "aggregated_rating": 92.5,
+        "player_perspectives": [{"name": "Third person"}],
+        "similar_games": [1, 2, 3],
+        "involved_companies": [
+            {"company": {"name": "Some Studio"}, "developer": True, "publisher": False},
+            {"company": {"name": "Big Publisher"}, "developer": False, "publisher": True},
+        ],
+        "videos": [
+            {"name": "Gameplay", "video_id": "aaa"},
+            {"name": "Launch Trailer", "video_id": "bbb"},
+            {"name": "Story Trailer", "video_id": "ccc"},
+        ],
+        "websites": [
+            {"url": "https://store.steampowered.com/app/1"},
+            {"url": "https://twitter.com/game"},
+        ],
+    })
+
+    game = db.add.call_args.args[0]
+    assert game.critic_score == 9.25
+    assert game.perspectives == ["Third person"]
+    assert game.similar_ids == [1, 2, 3]
+    assert game.publisher == "Big Publisher"
+    assert game.trailer_id == "bbb"
+    assert game.links == [{"name": "Steam", "url": "https://store.steampowered.com/app/1"}]

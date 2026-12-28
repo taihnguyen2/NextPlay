@@ -69,8 +69,6 @@ export default function GameActions({ gameId }) {
                 <button type="button" className={liked ? "active" : ""} aria-pressed={liked} onClick={handleLike}>
                     {liked ? <FaHeart /> : <FaRegHeart />} {liked ? "Hearted" : "Heart"}
                 </button>
-                {/* 5. map over STATUS_BUTTONS: like your tabs in MyGames,
-                       "active" when button.id === status */}
                 {STATUS_BUTTONS.map((item) => (
                     <button
                         key={item.id}
