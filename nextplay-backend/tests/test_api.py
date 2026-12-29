@@ -290,3 +290,15 @@ def test_get_my_game_returns_status_and_like(client, auth_headers, db_session):
     client.post(f"/games/{game.id}/like", headers=auth_headers)
 
     assert client.get(url, headers=auth_headers).json() == {"status": "backlog", "liked": True}
+
+def test_similar_games_match_on_external_id(client, db_session):
+    main = Game(external_id=1000, title="Main", similar_ids=[1001, 1002, 9999])
+    small = Game(external_id=1001, title="Small", rating_count=20)
+    big = Game(external_id=1002, title="Big", rating_count=500)
+    alone = Game(external_id=1003, title="Alone")
+    db_session.add_all([main, small, big, alone])
+    db_session.commit()
+
+    similar = client.get(f"/games/{main.id}/similar").json()
+    assert [g["title"] for g in similar] == ["Big", "Small"]
+    assert client.get(f"/games/{alone.id}/similar").json() == []

@@ -322,3 +322,17 @@ def get_game(game_id: int, db: Session = Depends(get_db)):
         )
 
     return game
+
+@app.get("/games/{game_id}/similar")
+def get_similar_games(game_id: int, db: Session = Depends(get_db)):
+    game = db.query(Game).filter(Game.id == game_id).first()
+
+    if game is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Game not found"
+        )
+    
+    similar_games = db.query(Game).filter(Game.external_id.in_(game.similar_ids or [])).order_by(Game.rating_count.desc()).all()
+    
+    return similar_games
