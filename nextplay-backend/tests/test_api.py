@@ -4,6 +4,7 @@ nextplay_test Postgres database. Nothing is mocked here.
 """
 from app.models import Game, UserGameStatus
 from app.models import Game, UserGameStatus, UserLikedGame
+from datetime import date
 
 CREDS = {"email": "tai@example.com", "password": "supersecret"}
 
@@ -320,3 +321,33 @@ def test_recommendations_filter_by_mood(client, auth_headers, db_session):
     assert titles("scary") == ["Spooky"]
     assert titles("relaxing") == ["Cozy"]
     assert client.get("/recommendations", params={"mood": "nope"}, headers=auth_headers).status_code == 422
+
+def test_games_can_be_sorted(client, db_session):
+    db_session.add_all([
+        Game(external_id=1200, title="Few Perfect", rating=10, rating_count=33, critic_score=7, released_date=date(2022, 1, 1)),
+        Game(external_id=1201, title="Beloved", rating=9, rating_count=6000, critic_score=9, released_date=date(2013, 1, 1)),
+        Game(external_id=1202, title="Average", rating=7, rating_count=500, released_date=date(2024, 1, 1)),
+    ])
+    db_session.commit()
+
+    def titles(**params):
+        return [g["title"] for g in client.get("/games", params=params).json()]
+
+    assert titles() == ["Beloved", "Few Perfect", "Average"]
+    assert titles(sort="popular") == ["Beloved", "Average", "Few Perfect"]
+    assert titles(sort="newest") == ["Average", "Few Perfect", "Beloved"]
+    assert titles(sort="critics") == ["Beloved", "Few Perfect", "Average"]
+    assert titles(sort="title") == ["Average", "Beloved", "Few Perfect"]
+    assert client.get("/games", params={"sort": "nope"}).status_code == 422
+
+
+def test_random_sort_keeps_its_order_across_pages(client, db_session):
+    db_session.add_all([Game(external_id=1300 + i, title=f"Game {i}") for i in range(30)])
+    db_session.commit()
+
+    def ids(seed, limit, offset=0):
+        params = {"sort": "random", "seed": seed, "limit": limit, "offset": offset}
+        return [g["id"] for g in client.get("/games", params=params).json()]
+
+    assert ids(1, 15) + ids(1, 15, 15) == ids(1, 30)
+    assert ids(1, 30) != ids(2, 30)

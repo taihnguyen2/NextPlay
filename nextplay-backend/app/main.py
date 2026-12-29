@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import text, func
 from app.database import get_db
 from app.models import Game, User, UserPreferences, UserGameStatus, UserLikedGame
 from app.schemas import UserCreate, UserLogin, Preferences, Game_Status_Update
@@ -25,6 +25,22 @@ def health_check(db: Session = Depends(get_db)):
     result = db.execute(text("SELECT 1")).scalar()
     return {"status": "ok", "db_check": result}
 
+TYPICAL_RATING = 7.5
+TRUSTED_COUNT = 100
+rating_count = func.coalesce(Game.rating_count, 0)
+fair_rating = (
+    (Game.rating * rating_count + TYPICAL_RATING * TRUSTED_COUNT)
+    / (rating_count + TRUSTED_COUNT)
+)
+
+SORTS = {
+    "rating": fair_rating.desc().nulls_last(),
+    "popular": Game.rating_count.desc().nulls_last(),
+    "newest": Game.released_date.desc().nulls_last(),
+    "critics": Game.critic_score.desc().nulls_last(),
+    "title": Game.title.asc()
+}
+
 @app.get("/games")
 def filter_games(
     genre: str | None = None, 
@@ -32,10 +48,22 @@ def filter_games(
     db: Session = Depends(get_db),
     limit: int = Query(20, ge=1, le=100),
     offset: int = 0,
-    search: str | None = None
+    search: str | None = None,
+    sort: str = "rating",
+    seed: int = 0
 ):
-    query = db.query(Game).order_by(Game.rating.desc().nulls_last(), Game.id)
+    if sort == "random":
+        order = func.md5(func.concat(Game.id, "-", seed))
+    elif sort in SORTS:
+        order = SORTS[sort]
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Unknown sort"
+        )
 
+    query = db.query(Game).order_by(order, Game.rating.desc().nulls_last(), Game.id)
+    
     if genre:
         query = query.filter(Game.genres.any(genre))
     
