@@ -27,3 +27,12 @@ export const MOODS = [
     { id: "competitive", label: "Competitive" },
     { id: "quick", label: "Quick session" },
 ];
+
+export const SORTS = [
+    { id: "rating", label: "Highest rated" },
+    { id: "popular", label: "Most popular" },
+    { id: "newest", label: "Newest" },
+    { id: "critics", label: "Critic score" },
+    { id: "title", label: "A to Z" },
+    { id: "random", label: "Random" },
+];

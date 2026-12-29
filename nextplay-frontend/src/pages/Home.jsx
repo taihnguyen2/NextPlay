@@ -5,8 +5,10 @@ import FilterBar from '../components/FilterBar';
 import useDebounce from '../hooks/useDebounce';
 import usePageSize from '../hooks/usePageSize';
 import useSavedState from '../hooks/useSavedState';
+import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
+    const { token } = useAuth()
     const [games, setGames] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
@@ -19,6 +21,8 @@ export default function Home() {
     const [search, setSearch] = useSavedState("home-search", "");
     const debouncedSearch = useDebounce(search.trim(), 300)
     const [pageSize, setPageSize] = usePageSize()
+    const [sort, setSort] = useSavedState("home-sort", "rating");
+    const [seed] = useState(() => Math.floor(Math.random() * 1000000))
 
 
     useEffect(() => {
@@ -32,7 +36,7 @@ export default function Home() {
             setLoadMoreError("")
             try {
                 const response = await api.get('/games', {
-                    params: { limit: pageSize, offset: 0, genre, platform, search: debouncedSearch }
+                    params: { limit: pageSize, offset: 0, genre, platform, search: debouncedSearch, sort, seed }
                 });
                 if(ignore) {
                     return
@@ -57,7 +61,7 @@ export default function Home() {
         return () => {
             ignore = true
         };
-    }, [genre, platform, debouncedSearch, pageSize]);
+    }, [genre, platform, debouncedSearch, pageSize, sort, seed]);
 
     async function loadMore() {
         const version = listVersion.current;
@@ -66,7 +70,7 @@ export default function Home() {
         try {
             setLoadMoreError("")
             const response = await api.get('/games', {
-                params: {limit: pageSize, offset: games.length, genre, platform, search: debouncedSearch}
+                params: {limit: pageSize, offset: games.length, genre, platform, search: debouncedSearch, sort, seed}
             })
             if(version !== listVersion.current) {
                 return
@@ -87,8 +91,12 @@ export default function Home() {
     return (
         <>
             <header className="page-header">
-                <h1>Top rated games</h1>
-                <p>The highest-rated games on IGDB. Sign up to get picks matched to your taste.</p>
+                <h1>Browse games</h1>
+                <p>
+                    {token ? 
+                    "Search, filter, and sort to find your next game."
+                    : "Find your next game, or sign up to get picks matched to your taste."}
+                </p>
             </header>
             <FilterBar
                 genre={genre}
@@ -99,6 +107,8 @@ export default function Home() {
                 onSearchChange={setSearch}
                 pageSize={pageSize}
                 onPageSizeChange={setPageSize}
+                sort={sort}
+                onSortChange={setSort}
             />
             {loading ? (
                 <p className="status-message">Loading games…</p>

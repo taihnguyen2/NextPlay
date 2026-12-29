@@ -1,7 +1,7 @@
-import { GENRES, PLATFORMS, MOODS } from '../constants';
+import { GENRES, PLATFORMS, MOODS, SORTS } from '../constants';
 import { PAGE_SIZES } from '../hooks/usePageSize';
 
-function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange, pageSize, onPageSizeChange, mood, onMoodChange}) {
+function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange, pageSize, onPageSizeChange, mood, onMoodChange, sort, onSortChange}) {
   return (
     <div className="filter-bar">
       <input
@@ -42,6 +42,18 @@ function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, o
         <option value="">Any mood</option>
         {MOODS.map((item) => (
           <option key={item.label} value={item.id}>{item.label}</option>
+        ))}
+      </select>
+      )}
+
+      {onSortChange && (
+      <select
+        aria-label="Sort"
+        value={sort}
+        onChange={(e) => onSortChange(e.target.value)}
+      >
+        {SORTS.map((item) => (
+          <option key={item.id} value={item.id}>{item.label}</option>
         ))}
       </select>
       )}
