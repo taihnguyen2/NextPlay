@@ -25,7 +25,6 @@ export default function SimilarGames({ gameId }) {
         <section className="similar-games">
             <h2>Similar games</h2>
             <div className="game-grid">
-                {/* e. one GameCard for each game, like Home */}
                 {games.map((game) => (
                     <GameCard key={game.id} game={game} />
                 ))}
