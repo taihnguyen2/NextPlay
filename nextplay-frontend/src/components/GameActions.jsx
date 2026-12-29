@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { forgetList } from '../hooks/useListMemory';
 
 const STATUS_BUTTONS = [
     { id: "played", label: "Played" },
@@ -35,9 +36,11 @@ export default function GameActions({ gameId }) {
             if (status === newStatus) {
                 await api.delete(`/games/${gameId}/status`)
                 setStatus(null)
+                forgetList('recs')
             } else {
                 await api.post(`/games/${gameId}/status`, { status: newStatus })
                 setStatus(newStatus)
+                forgetList('recs')
             }
         } catch {
             setActionError("Couldn't save that. Try again.")
@@ -50,9 +53,11 @@ export default function GameActions({ gameId }) {
             if(liked) {
                 await api.delete(`/games/${gameId}/like`)
                 setLiked(false)
+                forgetList('recs')
             } else {
                 await api.post(`/games/${gameId}/like`)
                 setLiked(true)
+                forgetList('recs')
             }
         } catch {
             setActionError("Couldn't save that. Try again.")
@@ -83,4 +88,4 @@ export default function GameActions({ gameId }) {
             {actionError && <p className="error">{actionError}</p>}
         </>
     );
-}
+}

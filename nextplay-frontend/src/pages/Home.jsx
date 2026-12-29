@@ -5,14 +5,16 @@ import FilterBar from '../components/FilterBar';
 import useDebounce from '../hooks/useDebounce';
 import usePageSize from '../hooks/usePageSize';
 import useSavedState from '../hooks/useSavedState';
+import useListMemory from '../hooks/useListMemory';
 import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
     const { token } = useAuth()
-    const [games, setGames] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const { saved, remember } = useListMemory('home');
+    const [games, setGames] = useState(saved?.games ?? []);
+    const [loading, setLoading] = useState(!saved);
     const [errorMessage, setErrorMessage] = useState("");
-    const [hasMore, setHasMore] = useState(true);
+    const [hasMore, setHasMore] = useState(saved?.hasMore ?? true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
     const [genre, setGenre] = useSavedState("home-genre", "");
@@ -22,10 +24,18 @@ export default function Home() {
     const debouncedSearch = useDebounce(search.trim(), 300)
     const [pageSize, setPageSize] = usePageSize()
     const [sort, setSort] = useSavedState("home-sort", "rating");
-    const [seed] = useState(() => Math.floor(Math.random() * 1000000))
+    const [seed] = useState(() => saved?.seed ?? Math.floor(Math.random() * 1000000))
+    const filters = JSON.stringify([genre, platform, debouncedSearch, pageSize, sort]);
+    const loadedFilters = useRef(saved ? filters : null);
+
+    useEffect(() => {
+        remember(loading ? null : { games, hasMore, seed })
+    }, [remember, loading, games, hasMore, seed]);
 
 
     useEffect(() => {
+        if (loadedFilters.current === filters) return
+        loadedFilters.current = null
         let ignore = false;
         listVersion.current += 1;
 
@@ -42,6 +52,7 @@ export default function Home() {
                     return
                 }
                 setGames(response.data)
+                loadedFilters.current = filters
                 if(response.data.length < pageSize) {
                     setHasMore(false)
                 }
@@ -61,7 +72,7 @@ export default function Home() {
         return () => {
             ignore = true
         };
-    }, [genre, platform, debouncedSearch, pageSize, sort, seed]);
+    }, [genre, platform, debouncedSearch, pageSize, sort, seed, filters]);
 
     async function loadMore() {
         const version = listVersion.current;
@@ -135,4 +146,4 @@ export default function Home() {
             )}
         </>
     );
-}
+}

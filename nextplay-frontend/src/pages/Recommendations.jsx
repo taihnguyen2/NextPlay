@@ -8,6 +8,7 @@ import Toast from '../components/Toast';
 import useDebounce from '../hooks/useDebounce';
 import usePageSize from '../hooks/usePageSize';
 import useSavedState from '../hooks/useSavedState';
+import useListMemory from '../hooks/useListMemory';
 
 const STATUS_MESSAGES = {
     played: (title) => `Marked ${title} as played`,
@@ -17,12 +18,13 @@ const STATUS_MESSAGES = {
 
 export default function Recommendations() {
     const navigate = useNavigate();
-    const [recommendations, setRecommendations] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const { saved, remember } = useListMemory('recs');
+    const [recommendations, setRecommendations] = useState(saved?.recommendations ?? []);
+    const [loading, setLoading] = useState(!saved);
     const [errorMessage, setErrorMessage] = useState("");
     const { logout } = useAuth()
     const [actionError, setActionError] = useState("")
-    const [hasMore, setHasMore] = useState(true);
+    const [hasMore, setHasMore] = useState(saved?.hasMore ?? true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
@@ -37,7 +39,16 @@ export default function Recommendations() {
     const [mood, setMood] = useSavedState("recs-mood", "")
 
 
+    const filters = JSON.stringify([genre, platform, debouncedSearch, pageSize, mood, refreshKey]);
+    const loadedFilters = useRef(saved ? filters : null);
+
     useEffect(() => {
+        remember(loading ? null : { recommendations, hasMore })
+    }, [remember, loading, recommendations, hasMore]);
+
+    useEffect(() => {
+        if (loadedFilters.current === filters) return
+        loadedFilters.current = null
         let ignore = false;
         listVersion.current += 1;
 
@@ -55,6 +66,7 @@ export default function Recommendations() {
                     return
                 }
                 setRecommendations(response.data)
+                loadedFilters.current = filters
                 if(response.data.length < pageSize) {
                     setHasMore(false)
                 }
@@ -79,7 +91,7 @@ export default function Recommendations() {
         return () => {
             ignore = true;
         }
-    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch, pageSize, mood]);
+    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch, pageSize, mood, filters]);
 
     async function loadMore() {
         const version = listVersion.current
@@ -211,4 +223,4 @@ export default function Recommendations() {
             <Toast toast={toast} onClose={closeToast} />
         </>
     );
-}
+}

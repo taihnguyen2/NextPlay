@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import api from '../api/client'
+import { forgetList } from '../hooks/useListMemory';
 
 const AuthContext = createContext();
 
@@ -13,6 +14,7 @@ export function AuthProvider({ children }) {
         }
         const response = await api.post('/login', body)
         localStorage.setItem('token', response.data.access_token)
+        forgetList('recs')
         setToken(response.data.access_token)
     }
 
@@ -28,4 +30,4 @@ export function AuthProvider({ children }) {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     return useContext(AuthContext)
-}
+}
