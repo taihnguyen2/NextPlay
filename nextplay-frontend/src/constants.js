@@ -18,3 +18,12 @@ export const PLATFORMS = [
     "Nintendo Entertainment System", "Game Boy Advance", "Game Boy Color", "Game Boy",
     "Dreamcast", "Sega Saturn", "Sega Mega Drive/Genesis", "DOS", "Web browser", "Arcade",
 ];
+
+export const MOODS = [
+    { id: "relaxing", label: "Relaxing" },
+    { id: "scary", label: "Scary" },
+    { id: "with_friends", label: "With friends" },
+    { id: "story", label: "Story driven" },
+    { id: "competitive", label: "Competitive" },
+    { id: "quick", label: "Quick session" },
+];

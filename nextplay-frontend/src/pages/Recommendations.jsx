@@ -34,6 +34,7 @@ export default function Recommendations() {
     const [toast, setToast] = useState(null);
     const closeToast = useCallback(() => setToast(null), []);
     const [pageSize, setPageSize] = usePageSize();
+    const [mood, setMood] = useSavedState("recs-mood", "")
 
 
     useEffect(() => {
@@ -48,7 +49,7 @@ export default function Recommendations() {
 
             try {
                 const response = await api.get('/recommendations', {
-                    params: {limit: pageSize, offset: 0, genre, platform, search: debouncedSearch}
+                    params: {limit: pageSize, offset: 0, genre, platform, search: debouncedSearch, mood}
                 })
                 if(ignore) {
                     return
@@ -78,7 +79,7 @@ export default function Recommendations() {
         return () => {
             ignore = true;
         }
-    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch, pageSize]);
+    }, [navigate, logout, refreshKey, genre, platform, debouncedSearch, pageSize, mood]);
 
     async function loadMore() {
         const version = listVersion.current
@@ -88,7 +89,7 @@ export default function Recommendations() {
             setLoadMoreError("")
             const offset = recommendations.length
             const response = await api.get('/recommendations', {
-                params: {limit: pageSize, offset, genre, platform, search: debouncedSearch}
+                params: {limit: pageSize, offset, genre, platform, search: debouncedSearch, mood}
             })
             if(version !== listVersion.current) {
                 return
@@ -164,6 +165,8 @@ export default function Recommendations() {
                 onSearchChange={setSearch}
                 pageSize={pageSize}
                 onPageSizeChange={setPageSize}
+                mood={mood}
+                onMoodChange={setMood}
             />
             {loading ? (
                 <p className="status-message">Loading games...</p>

@@ -1,7 +1,7 @@
-import { GENRES, PLATFORMS } from '../constants';
+import { GENRES, PLATFORMS, MOODS } from '../constants';
 import { PAGE_SIZES } from '../hooks/usePageSize';
 
-function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange, pageSize, onPageSizeChange }) {
+function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, onSearchChange, pageSize, onPageSizeChange, mood, onMoodChange}) {
   return (
     <div className="filter-bar">
       <input
@@ -33,6 +33,19 @@ function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, o
         ))}
       </select>
 
+      {onMoodChange && (
+      <select
+        aria-label="Filter by mood"
+        value={mood}
+        onChange={(e) => onMoodChange(e.target.value)}
+      >
+        <option value="">Any mood</option>
+        {MOODS.map((item) => (
+          <option key={item.label} value={item.id}>{item.label}</option>
+        ))}
+      </select>
+      )}
+
       <select
         aria-label="Games per page"
         value={pageSize}
@@ -43,11 +56,12 @@ function FilterBar({ genre, platform, onGenreChange, onPlatformChange, search, o
         ))}
       </select>
 
-        {(genre || platform || search) && (
+        {(genre || platform || search || mood) && (
             <button type="button" onClick={() => {
                 onGenreChange("")
                 onPlatformChange("")
                 onSearchChange("")
+                onMoodChange?.("")
             }}>
             Clear filters
             </button>
