@@ -1062,3 +1062,85 @@ button {
 #root {
   overflow-x: clip;
 }
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  .navbar {
+    gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .nav-links {
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links a,
+  .nav-links button {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+  }
+
+  .page-header {
+    padding: 28px 16px 0;
+  }
+
+  .page-header h1 {
+    padding: 0;
+    font-size: 1.8rem;
+  }
+
+  .page-header p {
+    padding: 0;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0 16px;
+  }
+
+  .filter-bar input,
+  .filter-bar button {
+    grid-column: 1 / -1;
+  }
+
+  .filter-bar select {
+    width: 100%;
+  }
+
+  .tabs {
+    padding: 0 16px;
+  }
+
+  .game-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 20px 16px;
+  }
+
+  .card-actions {
+    gap: 8px;
+  }
+
+  .refresh-banner {
+    top: 100px;
+    width: auto;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+
+/* touch screens have no hover, so labels would get stuck after a tap */
+@media (hover: none) {
+  .icon-button::after,
+  .heart-button::after {
+    display: none;
+  }
+}
