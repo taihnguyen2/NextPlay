@@ -8,6 +8,7 @@ from app.auth import hash_password, verify_password, create_access_token, get_cu
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.scoring import score_game
+from app.moods import MOODS, matches_mood
 
 app = FastAPI()
 
@@ -139,9 +140,16 @@ def get_recommendations(
     limit: int = Query(10, ge=1, le=100),
     offset: int = 0,
     search: str | None = None,
+    mood: str | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if mood and mood not in MOODS:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Unknown mood"
+        )
+    
     preferences = db.query(UserPreferences).filter(current_user.id == UserPreferences.user_id).first()
 
     if preferences is None:
@@ -165,7 +173,7 @@ def get_recommendations(
     for game in liked_game_rows:
         liked_genres.update(game.genres or [])
 
-    query = db.query(Game.id, Game.genres, Game.platforms, Game.rating).filter(Game.id.notin_(game_ids + liked_ids))
+    query = db.query(Game.id, Game.genres, Game.platforms, Game.rating, Game.themes, Game.game_modes).filter(Game.id.notin_(game_ids + liked_ids))
 
     if genre:
         query = query.filter(Game.genres.any(genre))
@@ -180,6 +188,11 @@ def get_recommendations(
 
     scored_games = []
     for game in candidate_games:
+        if mood:
+            tags = set(game.genres or []) | set(game.themes or []) | set(game.game_modes or [])
+            if not matches_mood(tags, mood):
+                continue
+
         score = score_game(
             game.genres,
             game.platforms,

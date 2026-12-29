@@ -302,3 +302,21 @@ def test_similar_games_match_on_external_id(client, db_session):
     similar = client.get(f"/games/{main.id}/similar").json()
     assert [g["title"] for g in similar] == ["Big", "Small"]
     assert client.get(f"/games/{alone.id}/similar").json() == []
+
+def test_recommendations_filter_by_mood(client, auth_headers, db_session):
+    db_session.add_all([
+        Game(external_id=1100, title="Spooky", genres=["Adventure"], platforms=["PC"], themes=["Horror"]),
+        Game(external_id=1101, title="Cozy", genres=["Simulator"], platforms=["PC"]),
+    ])
+    db_session.commit()
+    client.post("/preferences", headers=auth_headers, json={
+        "preferred_genres": ["Adventure"], "preferred_platforms": ["PC"], "mood_tags": [],
+    })
+
+    def titles(mood):
+        recs = client.get("/recommendations", params={"mood": mood}, headers=auth_headers).json()
+        return [r["game"]["title"] for r in recs]
+
+    assert titles("scary") == ["Spooky"]
+    assert titles("relaxing") == ["Cozy"]
+    assert client.get("/recommendations", params={"mood": "nope"}, headers=auth_headers).status_code == 422
