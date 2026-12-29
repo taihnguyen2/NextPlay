@@ -1,8 +1,7 @@
 from unittest.mock import MagicMock
-
 import pytest
+from scripts.sync_igdb import upsert_game, is_extra_edition, is_repeat, is_adult
 
-from scripts.sync_igdb import upsert_game, is_extra_edition, is_repeat
 
 # Mock data shaped like one game from the IGDB API
 fake_game = {
@@ -131,3 +130,9 @@ def test_is_repeat_skips_ports_but_keeps_main_games_and_remakes():
     assert is_repeat({"name": "Doom", "game_type": 11}, seen_titles)
     assert not is_repeat({"name": "Doom", "game_type": 8}, seen_titles)
     assert not is_repeat({"name": "Minecraft", "game_type": 11}, seen_titles)
+
+def test_is_adult_checks_the_themes():
+    assert is_adult({"themes": [{"name": "Action"}, {"name": "Erotic"}]})
+    assert not is_adult({"themes": [{"name": "Action"}]})
+    assert not is_adult({})
+

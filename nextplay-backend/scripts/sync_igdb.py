@@ -1,5 +1,5 @@
 import httpx
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models import Game
@@ -28,7 +28,7 @@ def get_access_token() -> str:
     return response.json()["access_token"]
 
 
-def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
+def fetch_games(token: str, search: str, offset: int = 0, limit: int = 500) -> list[dict]:
     headers = {
         "Client-ID": settings.igdb_client_id,
         "Authorization": f"Bearer {token}"
@@ -43,13 +43,13 @@ def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
            involved_companies.developer, involved_companies.company.name,
            involved_companies.publisher, aggregated_rating, player_perspectives.name,
            similar_games, videos.name, videos.video_id, websites.url;
-    where rating != null & rating_count >= 20 & version_parent = null
+    where rating != null & {search} & version_parent = null
           & game_type = (0, 3, 4, 5, 8, 9, 10, 11, 12);
     sort rating_count desc;
     limit {limit};
     offset {offset};
     """
-    response = httpx.post(IGDB_GAMES_URL, headers=headers, content=body)
+    response = httpx.post(IGDB_GAMES_URL, headers=headers, content=body, timeout=30)
     response.raise_for_status()
     return response.json()
 
@@ -153,23 +153,39 @@ def upsert_game(db: Session, game_data: dict):
     else:
         db.add(Game(external_id=game_data["id"], **values))
 
+def is_adult(game_data: dict) -> bool:
+    return any(theme["name"] == "Erotic" for theme in game_data.get("themes", []))
 
-def run_sync(total_games: int = 2000):
+
+def run_sync(max_games: int = 10000):
+    a_year_ago = int((datetime.now() - timedelta(days=365)).timestamp())
+    searches = {
+        "popular": "rating_count >= 20",
+        "recent": f"rating_count >= 3 & first_release_date > {a_year_ago}",
+    }
+
     token = get_access_token()
     db = SessionLocal()
+    seen_ids = set()
     seen_titles = set()
-    skipped = []
+    skipped = 0
     try:
-        for offset in range(0, total_games, 500):
-            games = fetch_games(token, offset=offset, limit=500)
-            print(f"Fetched {len(games)} games at offset {offset}")
-            for game in games:
-                if is_extra_edition(game) or is_repeat(game, seen_titles):
-                    skipped.append(game["name"])
-                    continue
-                upsert_game(db, game)
-            db.commit()
-        print(f"Skipped {len(skipped)} repeats and extra editions: {', '.join(skipped[:15])}")
+        for name, search in searches.items():
+            for offset in range(0, max_games, 500):
+                games = fetch_games(token, search, offset=offset)
+                print(f"{name}: fetched {len(games)} games at offset {offset}")
+                for game in games:
+                    if game["id"] in seen_ids:
+                        continue
+                    seen_ids.add(game["id"])
+                    if is_adult(game) or is_extra_edition(game) or is_repeat(game, seen_titles):
+                        skipped += 1
+                        continue
+                    upsert_game(db, game)
+                db.commit()
+                if len(games) < 500:
+                    break
+        print(f"Saved {len(seen_ids) - skipped} games, skipped {skipped}")
     finally:
         db.close()
 
