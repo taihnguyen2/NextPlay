@@ -9,6 +9,7 @@ import NavBar from './components/NavBar';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
 import MyGames from './pages/MyGames';
 import GameDetail from './pages/GameDetail';
+import BackToTop from './components/BackToTop';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/my-games" element={<ProtectedRoute><MyGames/></ProtectedRoute>} />
         <Route path="/games/:id" element={<GameDetail />} />
       </Routes>
+      <BackToTop />
     </>
   );
 }

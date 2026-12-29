@@ -1144,3 +1144,50 @@ button {
     display: none;
   }
 }
+
+/* ---------- Back to top ---------- */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.back-to-top:hover {
+  background: var(--accent);
+}
+
+/* underline below the arrow, only on devices with a mouse */
+@media (hover: hover) {
+  .back-to-top:hover::after {
+    content: "";
+    position: absolute;
+    bottom: 10px;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: white;
+  }
+}
+
+/* on phones, sit above the toast message */
+@media (max-width: 600px) {
+  .back-to-top {
+    right: 16px;
+    bottom: 88px;
+  }
+}
