@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from scripts.sync_igdb import upsert_game
+from scripts.sync_igdb import upsert_game, is_extra_edition, is_repeat
 
 # Mock data shaped like one game from the IGDB API
 fake_game = {
@@ -116,3 +116,18 @@ def test_upsert_game_saves_extra_details():
     assert game.publisher == "Big Publisher"
     assert game.trailer_id == "bbb"
     assert game.links == [{"name": "Steam", "url": "https://store.steampowered.com/app/1"}]
+
+
+def test_is_extra_edition_only_skips_renamed_rereleases():
+    assert is_extra_edition({"name": "The Witcher: Enhanced Edition", "game_type": 10})
+    assert not is_extra_edition({"name": "Persona 5 Royal", "game_type": 10})
+    assert not is_extra_edition({"name": "The Witcher", "game_type": 0})
+
+
+def test_is_repeat_skips_ports_but_keeps_main_games_and_remakes():
+    seen_titles = set()
+    assert not is_repeat({"name": "Doom", "game_type": 0}, seen_titles)
+    assert not is_repeat({"name": "Doom", "game_type": 0}, seen_titles)
+    assert is_repeat({"name": "Doom", "game_type": 11}, seen_titles)
+    assert not is_repeat({"name": "Doom", "game_type": 8}, seen_titles)
+    assert not is_repeat({"name": "Minecraft", "game_type": 11}, seen_titles)

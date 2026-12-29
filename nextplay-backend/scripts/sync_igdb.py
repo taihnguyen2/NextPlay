@@ -34,14 +34,17 @@ def fetch_games(token: str, offset: int = 0, limit: int = 500) -> list[dict]:
         "Authorization": f"Bearer {token}"
     }
     # IGDB uses its own query language (IGDB Query Language / IGDB-QL)
+    # The game_type list leaves out DLC (1), expansions (2), episodes (6), seasons (7),
+    # packs (13) and updates (14), because they need another game to play.
     body = f"""
-    fields name, genres.name, platforms.name, rating, rating_count,
+    fields name, game_type, genres.name, platforms.name, rating, rating_count,
            summary, first_release_date, cover.url, screenshots.url,
            themes.name, game_modes.name,
            involved_companies.developer, involved_companies.company.name,
            involved_companies.publisher, aggregated_rating, player_perspectives.name,
            similar_games, videos.name, videos.video_id, websites.url;
-    where rating != null & rating_count >= 20;
+    where rating != null & rating_count >= 20 & version_parent = null
+          & game_type = (0, 3, 4, 5, 8, 9, 10, 11, 12);
     sort rating_count desc;
     limit {limit};
     offset {offset};
@@ -57,6 +60,33 @@ def store_links(websites: list[dict]) -> list[dict]:
             if domain in site["url"]:
                 links.setdefault(name, site["url"])
     return [{"name": name, "url": url} for name, url in links.items()]
+
+EXPANDED_GAME = 10
+EDITION_NAMES = ("enhanced edition", "game of the year", "director's cut", "complete edition")
+
+
+def is_extra_edition(game_data: dict) -> bool:
+    """True for a re-release like The Witcher: Enhanced Edition, but not Persona 5 Royal."""
+    if game_data.get("game_type") != EXPANDED_GAME:
+        return False
+    title = game_data["name"].lower()
+    return any(phrase in title for phrase in EDITION_NAMES)
+
+
+MAIN_GAME = 0
+REMAKE = 8
+
+
+def is_repeat(game_data: dict, seen_titles: set[str]) -> bool:
+    """True for a port, remaster or bundle whose title a more popular game already used.
+
+    Main games and remakes are always kept, so Doom (1993) and Doom (2016) both stay.
+    """
+    title = game_data["name"].lower()
+    already_seen = title in seen_titles
+    seen_titles.add(title)
+    return already_seen and game_data.get("game_type") not in (MAIN_GAME, REMAKE)
+
 
 def upsert_game(db: Session, game_data: dict):
     existing = db.query(Game).filter(Game.external_id == game_data["id"]).first()
@@ -127,13 +157,19 @@ def upsert_game(db: Session, game_data: dict):
 def run_sync(total_games: int = 2000):
     token = get_access_token()
     db = SessionLocal()
+    seen_titles = set()
+    skipped = []
     try:
         for offset in range(0, total_games, 500):
             games = fetch_games(token, offset=offset, limit=500)
             print(f"Fetched {len(games)} games at offset {offset}")
             for game in games:
+                if is_extra_edition(game) or is_repeat(game, seen_titles):
+                    skipped.append(game["name"])
+                    continue
                 upsert_game(db, game)
             db.commit()
+        print(f"Skipped {len(skipped)} repeats and extra editions: {', '.join(skipped[:15])}")
     finally:
         db.close()
 
