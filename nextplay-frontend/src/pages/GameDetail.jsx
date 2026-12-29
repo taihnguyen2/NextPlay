@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import Gallery from '../components/Gallery.jsx';
+import SimilarGames from '../components/SimilarGames';
 import TagList from '../components/TagList';
 import PlatformList from '../components/PlatformList';
 import GameActions from '../components/GameActions';
@@ -16,6 +17,9 @@ export default function GameDetail() {
 
     useEffect(() => {
         async function loadGame() {
+            window.scrollTo(0, 0)
+            setLoading(true)
+            setErrorMessage("")
             try {
                 const response = await api.get(`/games/${id}`)
                 setGame(response.data)
@@ -63,15 +67,23 @@ export default function GameDetail() {
                 <div>
                     <h1>{game.title}</h1>
                     <p className="detail-meta">{game.developer ?? "Unknown developer"}</p>
-                    {game.rating && (
-                        <div className="detail-rating">
-                            <strong>{game.rating}</strong>
-                            <span>
-                                out of 10
-                                {game.rating_count && <small>{game.rating_count.toLocaleString()} ratings</small>}
-                            </span>
-                        </div>
-                    )}
+                    <div className="detail-scores">
+                        {game.rating && (
+                            <div className="detail-rating">
+                                <strong>{game.rating}</strong>
+                                <span>
+                                    Players
+                                    {game.rating_count && <small>{game.rating_count.toLocaleString()} ratings</small>}
+                                </span>
+                            </div>
+                        )}
+                        {game.critic_score && (
+                            <div className="detail-rating critics">
+                                <strong>{game.critic_score}</strong>
+                                <span>Critics<small>average score</small></span>
+                            </div>
+                        )}
+                    </div>
                     <GameActions gameId={game.id} />
                 </div>
             </header>
@@ -79,12 +91,36 @@ export default function GameDetail() {
             <div className="detail-body">
                 <div>
                     <Gallery images={game.screenshots} title={game.title} />
+                    {game.trailer_id && (
+                        <>
+                            <h2>Trailer</h2>
+                            <iframe
+                                className="trailer"
+                                src={`https://www.youtube-nocookie.com/embed/${game.trailer_id}`}
+                                title={`${game.title} trailer`}
+                                allow="fullscreen; encrypted-media; picture-in-picture"
+                                allowFullScreen
+                            />
+                        </>
+                    )}
                     <h2>About this game</h2>
                     <p className="detail-summary">{game.summary ?? "No summary available."}</p>
                 </div>
 
                 <aside className="detail-side">
                     <dl className="detail-info">
+                        {game.links?.length > 0 && (
+                            <>
+                                <dt>Where to buy</dt>
+                                <dd className="store-links">
+                                    {game.links.map((link) => (
+                                        <a key={link.name} href={link.url} target="_blank" rel="noreferrer">{link.name}</a>
+                                    ))}
+                                </dd>
+                            </>
+                        )}
+                        <dt>Publisher</dt>
+                        <dd>{game.publisher ?? "Unknown"}</dd>
                         <dt>Released</dt>
                         <dd>
                             {game.released_date
@@ -99,9 +135,13 @@ export default function GameDetail() {
                         <dd><TagList items={game.themes} /></dd>
                         <dt>Game modes</dt>
                         <dd><TagList items={game.game_modes} /></dd>
+                        <dt>Perspective</dt>
+                        <dd><TagList items={game.perspectives} /></dd>
                     </dl>
                 </aside>
             </div>
+
+            <SimilarGames gameId={game.id} />
         </div>
     );
 }

@@ -1005,3 +1005,60 @@ button {
     width: 170px;
   }
 }
+
+/* ---------- Scores, trailer, stores and similar games ---------- */
+.detail-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-bottom: 22px;
+}
+
+.detail-scores .detail-rating {
+  margin-bottom: 0;
+}
+
+.detail-rating.critics strong {
+  background: #ffcf5c;
+  color: #2a1f00;
+}
+
+.trailer {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 14px;
+}
+
+.store-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.store-links a {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.store-links a:hover {
+  background: var(--accent-hover);
+  text-decoration: none;
+}
+
+.similar-games {
+  margin-top: 48px;
+}
+
+.similar-games .game-grid {
+  padding: 12px 0 0;
+}
+
+#root {
+  overflow-x: clip;
+}
